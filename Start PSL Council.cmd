@@ -7,6 +7,6 @@ if %errorlevel%==0 (
 ) else (
   echo Node.js isn't installed, so the page opens straight from the file instead.
   echo Pasting your OpenRouter key works; "Sign in with OpenRouter" needs Node.
-  start "" "%~dp0index.html"
+  start "" "%~dp0public\index.html"
   pause
 )

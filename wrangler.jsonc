@@ -1,0 +1,12 @@
+// Cloudflare Workers config. The whole app is one static page, so this Worker
+// only serves the files in ./public — there is no Worker script.
+// "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "psl-council",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}

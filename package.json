@@ -1,0 +1,13 @@
+{
+  "name": "psl-council",
+  "private": true,
+  "description": "Rate a face with every vision model on OpenRouter",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

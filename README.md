@@ -6,8 +6,25 @@ no-products, no-haircut tips into one plan and generates a realistic "after" pho
 ## Run it
 
 Double-click **Start PSL Council.cmd**. It starts a tiny local server (needs Node.js)
-and opens http://localhost:8787. Without Node it opens `index.html` straight from the file;
+and opens http://localhost:8787. Without Node it opens `public/index.html` straight from the file;
 pasting a key still works then, but "Sign in with OpenRouter" doesn't.
+
+## Deploy on Cloudflare Workers
+
+The app is a single static page (`public/index.html`), so the Worker just serves that folder.
+`wrangler.jsonc` sets this up; there is no Worker script. `server.js` is only for running on your own PC.
+
+In the Cloudflare dashboard, go to **Workers & Pages → Create → Import a repository** and pick this repo, with:
+
+| Setting | Value |
+|---|---|
+| Worker name | `psl-council` (must match `name` in `wrangler.jsonc`) |
+| Build command | *(leave empty)* |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+
+Or from your own PC: `npm install`, then `npx wrangler login`, then `npm run deploy`.
+Each push to `main` redeploys automatically if the repo is connected.
 
 ## How it works
 

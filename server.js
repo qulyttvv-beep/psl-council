@@ -1,11 +1,12 @@
-// Tiny local server for PSL Council. No dependencies: run `node server.js`.
-// It only serves the files in this folder; the page talks to OpenRouter directly.
+// Tiny local server for PSL Council (Node.js only, NOT for Cloudflare). No dependencies: run `node server.js`.
+// It only serves the files in ./public; the page talks to OpenRouter directly.
+// On Cloudflare the same ./public folder is served by wrangler.jsonc instead.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 let port = Number(process.env.PORT) || 8787;
 
