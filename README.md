@@ -1,8 +1,8 @@
 # PSL Council
 
-Rates a face with every vision model on OpenRouter at once: a PSL score, 17 feature scores and a face read,
-then one merged plan from free habits to haircuts, products and surgery, your max potential,
-and an AI "after" photo at the level you pick.
+Rates a face with every vision model on OpenRouter at once: a strictly calibrated PSL score, 17 feature scores and a face read.
+Then an advice model looks at your photo and the council's scores and writes one plan aimed at your actual weak points,
+from free habits to haircuts, products and surgery, with a realistic max potential and an AI "after" photo at the level you pick.
 
 ## Run it
 
@@ -31,22 +31,27 @@ Each push to `main` redeploys automatically if the repo is connected.
 
 1. **Key:** paste an OpenRouter key, or sign in with OpenRouter (creates a key for this app).
 2. **Photo:** a front photo (required) and a side profile (optional). Both are resized to 1024 px.
-3. **Tips can include:** free habits always, plus *Haircut & grooming*, *Products* and *Clinic & surgery* (all on by default; untick any you don't want).
-4. **Council:** pick a preset:
-   - **Budget** (default): every vision model that costs about $0.0025 or less per rating, roughly 56 models for about $0.07 a run.
+3. **Rating style:** *Honest*, *Strict* (default) or *Brutal*. Every judge gets a calibration brief: 4.0 is the real street median,
+   only about 16% of people are 5+, one clear weak point keeps you under 4.5, and AI models overrate by 0.5–1 point, so they must correct for it.
+   The answer template has no example numbers, so weak models can't just copy them.
+4. **Tips can include:** free habits always, plus *Haircut & grooming*, *Products* and *Clinic & surgery* (all on by default; untick any you don't want).
+5. **Council:** pick a preset:
+   - **Budget** (default): every vision model that costs about $0.0025 or less per rating, roughly 60 models for about $0.07 a run.
    - **Free only**: the free models.
    - **Flagships**: the 2 newest models from each big provider (around $0.90 a run).
    - **Every vision model**: all of them (about 228 models, around $12 a run).
    You can also tick models one by one. The app asks before a run that costs more than your cap (default $0.30).
-5. Each model returns a PSL score (1–8), a potential score for each level, 17 feature scores (harmony, dimorphism, eye area,
+6. Each model returns a PSL score (1–8), a potential score for each level, 17 feature scores (harmony, dimorphism, eye area,
    canthal tilt, brows, nose, lips, cheekbones, midface, jawline, chin, skin, hair, hairline, leanness, teeth and smile, neck and posture),
-   face shape, eye type, canthal tilt and hairline, tips with an estimated PSL gain, a haircut and products.
-   Headline numbers are **medians**, so one odd model can't skew them.
-6. **Head judge:** `qwen/qwen4-35b-a3b`, pinned to provider `makora/fp4`, with reasoning turned on, merges everything into tables:
-   the plan (ranked by gain), haircut, products and clinic options. If that provider rejects the request,
-   it retries on any provider. You can change all of this under Settings.
-7. **Your ceiling:** a table from *Now* through each level to your **max potential**.
-8. **Preview:** an image model (default `google/gemini-3.1-flash-lite-image`, about $0.04) edits your photo at the level you pick,
+   face shape, eye type, canthal tilt and hairline, and 3–5 tips aimed at weaknesses it can see.
+   Potentials are capped at realistic gains (habits +0.1–0.4, grooming +0.1–0.4, products +0.1–0.3, surgery +0.2–1.0 only for a real structural flaw).
+   Headline numbers are **weighted medians**: stronger (pricier) models count up to 5× more than tiny free ones. Turn this off under Settings.
+7. **Advice model:** `google/gemini-3.8-flash` (about $0.03 a run) gets your photo plus the council's consensus and a reference brief
+   (body-fat thresholds, haircuts by face shape, beard and brows, skincare actives and strengths, hair-loss treatment, teeth,
+   and which procedure fixes which flaw). Every plan item has to name the weakness it fixes. If it fails, the app tries
+   `qwen/qwen4-35b-a3b` on `makora/fp4`, then on any provider, and finally groups the council's tips itself. Change the model under Settings.
+8. **Your ceiling:** a table from *Now* through each level to your **max potential**.
+9. **Preview:** an image model (default `google/gemini-3.1-flash-lite-image`, about $0.04) edits your photo at the level you pick,
    up to max, including the recommended haircut. You can pick more image models.
 
 ## Notes
