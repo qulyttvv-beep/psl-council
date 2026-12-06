@@ -256,7 +256,7 @@ footer.page{padding:20px max(4vw,16px);font-size:13px;color:var(--muted);border-
     </div>
   </div>
   <div class="fig" id="scaleFig" style="height:170px"><svg id="scale" role="img" aria-label="Each model's PSL score on a 1 to 8 scale"></svg></div>
-  <p class="small muted">Each dot is one model; darker dots are stronger models, which count more. Orange = consensus now. Green dashes = your max potential.</p>
+  <p class="small muted">Each dot is one model; darker dots are stronger models, which count more; hollow dots are outliers that were ignored. Orange = consensus now. Green dashes = your max potential.</p>
 
   <div class="section cols">
     <div><h2>Your ceiling</h2><p class="small muted">Consensus of all models (stronger models count more). Each level adds to the ones above it.</p><div id="ladder"></div></div>
@@ -356,6 +356,8 @@ const modelW=m=>{const c=(num(m.pricing?.completion)||0)*1e6;return clamp(0.5+0.
 const wOf=r=>S.weighted?(S.byId.get(r.id)?.w??1):1;
 const wmedian=pairs=>{const a=pairs.filter(p=>p[0]!=null).sort((x,y)=>x[0]-y[0]);if(!a.length)return null;const tot=a.reduce((s,p)=>s+p[1],0);let acc=0;
   for(let i=0;i<a.length;i++){acc+=a[i][1];if(Math.abs(acc-tot/2)<1e-9&&i+1<a.length)return(a[i][0]+a[i+1][0])/2;if(acc>tot/2)return a[i][0]}return a[a.length-1][0]};
+/* with 5+ ratings, a score more than 1.5 points from the plain median is ignored as an outlier */
+const inliers=done=>{if(done.length<5)return done;const m0=median(done.map(r=>r.psl));return done.filter(r=>Math.abs(r.psl-m0)<=1.5)};
 const wmean=pairs=>{const a=pairs.filter(p=>p[0]!=null);if(!a.length)return null;const tw=a.reduce((s,p)=>s+p[1],0);return a.reduce((s,p)=>s+p[0]*p[1],0)/tw};
 
 /* ---------- key ---------- */
@@ -550,7 +552,7 @@ ${BANNED}
 No generic filler ("drink water", "be confident", "smile more") unless it fixes a specific visible problem. No incel slang or insults.
 
 Reply with ONLY one JSON object, no markdown, in this shape. X.X means a number with one decimal that you decide, N means a whole number from 1 to 10:
-{"psl":X.X,"confidence":0.0-1.0,
+{"psl":X.X,
 "potential":{${L.map(l=>`"${l.k}":X.X`).join(',')}},
 "features":{${FEATS.map(([k])=>`"${k}":N`).join(',')}},
 "traits":{"face_shape":"oval|round|square|oblong|heart|diamond|triangle","eye_type":"hunter|neutral|prey","canthal_tilt":"positive|neutral|negative","hairline":"short description"},
@@ -580,7 +582,8 @@ function parseJSON(t){
   const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;
   const s=t.slice(a,b+1);
   try{return JSON.parse(s)}catch{}
-  try{return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}catch{return null}
+  const fixed=s.replace(/:\s*(?:X\.X|N|0\.0-1\.0|0-1)\s*(?=[,}\]])/g,':null').replace(/,\s*([}\]])/g,'$1');
+  try{return JSON.parse(fixed)}catch{return null}
 }
 const REFUSE=/(can[’']?t|cannot|unable to|won[’']?t|not able to|sorry|not comfortable|decline|against my|not appropriate)/i;
 function pickEffort(m){
@@ -610,7 +613,7 @@ async function judgeOne(id,sys){
   const sp=m.supported_parameters||[],eff=pickEffort(m);
   const maxOut=m.top_provider?.max_completion_tokens||100000;
   const body={model:id,messages:[{role:'system',content:sys},{role:'user',content:userMsg()}],max_tokens:Math.min(eff?8000:3000,maxOut),usage:{include:true}};
-  if(sp.includes('temperature'))body.temperature=0.3;
+  if(sp.includes('temperature'))body.temperature=0.1;
   if(sp.includes('response_format'))body.response_format={type:'json_object'};
   if(eff)body.reasoning={effort:eff,exclude:true};
   try{
@@ -712,7 +715,7 @@ Lips: filler (mostly women); lip care for dry lips.
 Women: makeup counts as grooming (brow shaping, contour, eye makeup).`;
 function digestOf(valid){
   const L=ladder(valid),freq=a=>{const m=new Map();for(const x of a){const k=str(x).toLowerCase();if(!k)continue;const e=m.get(k)||{t:str(x),n:0};e.n++;m.set(k,e)}return[...m.values()].sort((p,q)=>q.n-p.n)};
-  const feats={};for(const [k] of FEATS){const v=wmean(valid.map(r=>[r.features?.[k],wOf(r)]));if(v!=null)feats[k]=+v.toFixed(1)}
+  const ok=inliers(valid),feats={};for(const [k] of FEATS){const v=wmean(ok.map(r=>[r.features?.[k],wOf(r)]));if(v!=null)feats[k]=+v.toFixed(1)}
   const traits={};for(const [k] of TRAITS){const f=freq(valid.map(r=>r.traits?.[k]));if(f.length)traits[k]=f[0].t}
   const fmt=e=>`${e.t} (${e.n})`;
   return{models:valid.length,psl_now:L.rows[0]?+L.rows[0].v.toFixed(1):null,potential:Object.fromEntries(L.rows.slice(1).map(r=>[r.label.replace(/^\+ /,''),+r.v.toFixed(1)])),
@@ -793,6 +796,7 @@ function renderPlan(){
 /* ---------- summary rendering ---------- */
 let qs=0;function queueSummary(){if(qs)return;qs=requestAnimationFrame(()=>{qs=0;renderSummary()})}
 function ladder(done){
+  done=inliers(done);
   const now=wmedian(done.map(r=>[r.psl,wOf(r)]));if(now==null)return{rows:[],max:null};
   const rows=[{label:'Now',inc:'how you look today',v:now,gain:null}];let prev=now;
   for(const l of S.levels){const v=wmedian(done.map(r=>[r.pot?.[l.k],wOf(r)]));if(v==null)continue;const val=Math.max(v,prev);rows.push({label:'+ '+l.label,inc:l.inc,v:val,gain:val-prev});prev=val}
@@ -802,20 +806,23 @@ function ladder(done){
 function renderSummary(){
   const rs=[...S.results.values()],done=rs.filter(r=>r.status==='done');
   const c=s=>rs.filter(r=>r.status===s).length,pending=c('queued')+c('running');
-  const sc=done.map(r=>r.psl),L=ladder(done),med=L.rows[0]?.v??null;
+  const ok=inliers(done),okS=new Set(ok),outN=done.length-ok.length;
+  for(const r of done){const o=!okS.has(r);if(r.outlier!==o){r.outlier=o;renderRow(r.id)}}
+  const sc=ok.map(r=>r.psl),L=ladder(done),med=L.rows[0]?.v??null;
   if(med==null){$('#score').innerHTML='–<small>/ 8</small>';$('#tier').textContent=pending?'Waiting for the first reading…':'No usable ratings';$('#tierSub').textContent='';$('#maxLine').textContent=''}
   else{const t=tierOf(med),tp=topPct(med);$('#score').innerHTML=med.toFixed(1)+'<small>/ 8</small>';$('#tier').textContent=`${t.name} · ${t.desc}`;
-    $('#tierSub').textContent=med>=4?`About top ${tp<1?tp.toFixed(1):Math.round(tp)}% of people`:`Around percentile ${Math.round(100-tp)}`;
+    $('#tierSub').innerHTML=esc(med>=4?`About top ${tp<1?tp.toFixed(1):Math.round(tp)}% of people`:`Around percentile ${Math.round(100-tp)}`)+
+      (!pending&&done.length<5?` <span class="warn">· only ${done.length} model${done.length===1?'':'s'} rated, so this number is shaky. Run more models (the Budget preset has about 60) for a steadier score.</span>`:'');
     $('#maxLine').innerHTML=L.max!=null&&L.max>med?`Max potential <b>${L.max.toFixed(1)}</b> <span class="muted">(+${(L.max-med).toFixed(1)}, ${esc(tierOf(L.max).name)})</span>`:''}
   const spread=sc.length>=4?`${quant(sc,.25).toFixed(1)}–${quant(sc,.75).toFixed(1)}`:'–';
-  $('#stats').innerHTML=[[done.length,'rated'],[c('declined'),'declined'],[c('failed')+c('timeout'),'failed'],[pending,'still working'],[spread,'middle half of scores'],[money(S.spent),'spent']].filter(([v,l])=>!(l==='still working'&&!v)).map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('');
+  $('#stats').innerHTML=[[done.length,'rated'],[c('declined'),'declined'],[c('failed')+c('timeout'),'failed'],[pending,'still working'],[outN,'ignored as outliers'],[spread,'middle half of scores'],[money(S.spent),'spent']].filter(([v,l])=>!((l==='still working'||l==='ignored as outliers')&&!v)).map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('');
   drawScale(L.max);
   $('#ladder').innerHTML=L.rows.length?`<table class="stack"><thead><tr><th>Level</th><th class="n">PSL</th><th class="n">Gain</th><th>Tier</th></tr></thead><tbody>${L.rows.map((r,i)=>`<tr${i===L.rows.length-1&&i>0?' class="max"':''}>${td('',`<b>${esc(r.label)}</b><span class="sub">${esc(r.inc)}</span>`,'first')}${td('PSL',r.v.toFixed(1),'n')}${td('Gain',r.gain!=null?`<span class="gain">+${r.gain.toFixed(1)}</span>`:'','n')}${td('Tier',esc(tierOf(r.v).name))}</tr>`).join('')}</tbody></table>`:'<p class="muted small">No scores yet.</p>';
   const tr=TRAITS.map(([k,l])=>{const cnt=new Map();for(const r of done){const v=r.traits?.[k];if(v){const key=v.toLowerCase();const e=cnt.get(key)||{v,n:0};e.n++;cnt.set(key,e)}}
     const tot=[...cnt.values()].reduce((a,e)=>a+e.n,0);if(!tot)return'';const top=[...cnt.values()].sort((a,b)=>b.n-a.n)[0];
     return`<tr>${td('',esc(l),'first')}${td('Consensus',`<b>${esc(top.v)}</b>`)}${td('Agree',Math.round(top.n/tot*100)+'%','n')}</tr>`}).join('');
   $('#traits').innerHTML=tr?`<table class="stack"><thead><tr><th>Trait</th><th>Consensus</th><th class="n">Agree</th></tr></thead><tbody>${tr}</tbody></table>`:'<p class="muted small">No reads yet.</p>';
-  const fr=FEATS.map(([k,l])=>{const v=done.map(r=>r.features?.[k]).filter(x=>x!=null);if(!v.length)return'';const a=wmean(done.map(r=>[r.features?.[k],wOf(r)]));
+  const fr=FEATS.map(([k,l])=>{const v=ok.map(r=>r.features?.[k]).filter(x=>x!=null);if(!v.length)return'';const a=wmean(ok.map(r=>[r.features?.[k],wOf(r)]));
     return`<tr>${td('',esc(l),'first')}${td('Score',`<b>${a.toFixed(1)}</b>`,'n')}${td('',`<span class="tbar"><i class="${a<4.5?'lo':a>=6.5?'hi':''}" style="width:${a*10}%"></i></span>`,'barcell')}${td('Range',`${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))}`,'n')}</tr>`}).join('');
   $('#feats').innerHTML=fr?`<table class="stack"><thead><tr><th>Feature</th><th class="n">Score</th><th></th><th class="n">Range</th></tr></thead><tbody>${fr}</tbody></table>`:'<p class="muted small">No feature scores yet.</p>';
   const top=key=>{if(S.plan?.[key]?.length)return S.plan[key];const cnt=new Map();for(const r of done)for(const s of r[key]||[]){const k=s.toLowerCase().trim();if(!cnt.has(k))cnt.set(k,{t:s,n:0});cnt.get(k).n++}return[...cnt.values()].sort((a,b)=>b.n-a.n).slice(0,6).map(x=>x.t)};
@@ -837,9 +844,9 @@ function drawScale(maxV){
     if(big){g+=`<text x="${x(v)}" y="${base+31}" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">${v}</text>`;
       if(!narrow&&v>=3)g+=`<text x="${x(v)}" y="${base+46}" text-anchor="middle" font-size="12" fill="${muted}">${esc(tierOf(v).name)}</text>`}}
   const r0=Math.min(5,step/2-.5);
-  for(const {r,i} of dots)g+=`<circle cx="${x(r.psl)}" cy="${base-10-i*step}" r="${r0}" fill="${ink}" fill-opacity="${(0.22+0.26*wOf(r)).toFixed(2)}"><title>${esc((S.byId.get(r.id)?.name||r.id)+': '+r.psl.toFixed(1))}</title></circle>`;
+  for(const {r,i} of dots)g+=`<circle cx="${x(r.psl)}" cy="${base-10-i*step}" r="${r0}" ${r.outlier?`fill="none" stroke="${ink}" stroke-width="1.5"`:`fill="${ink}" fill-opacity="${(0.22+0.26*wOf(r)).toFixed(2)}"`}><title>${esc((S.byId.get(r.id)?.name||r.id)+': '+r.psl.toFixed(1)+(r.outlier?' (ignored as outlier)':''))}</title></circle>`;
   const sc=done.map(r=>r.psl);
-  if(sc.length){const m=wmedian(done.map(r=>[r.psl,wOf(r)])),p=lastMax;
+  if(sc.length){const m=wmedian(inliers(done).map(r=>[r.psl,wOf(r)])),p=lastMax;
     if(p!=null&&p>m+.05)g+=`<line x1="${x(p)}" x2="${x(p)}" y1="18" y2="${base}" stroke="${good}" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(p)+6}" y="30" font-size="13" fill="${good}" font-weight="600">max ${p.toFixed(1)}</text>`;
     g+=`<line x1="${x(m)}" x2="${x(m)}" y1="10" y2="${base}" stroke="#ff4f00" stroke-width="2.5"/><path d="M${x(m)-7} ${base+3} L${x(m)+7} ${base+3} L${x(m)} ${base-9} Z" fill="#ff4f00"/><text x="${x(m)-6}" y="22" text-anchor="end" font-size="15" font-weight="700" fill="#ff4f00">${m.toFixed(1)}</text>`}
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
@@ -854,7 +861,7 @@ function renderRow(id){
   const el=rowEl(id),r=S.results.get(id),m=S.byId.get(id);if(!el||!r)return;
   const [cls,lab]=ST[r.status]||['',r.status];const open=el.open,ok=r.status==='done';
   const tips=(r.tips||[]).map(t=>`<li>${cat(t.category)} <b>${esc(t.title)}</b>${t.targets?` <span class="muted">(fixes ${esc(t.targets)})</span>`:''}${t.how?' – '+esc(t.how):''}${t.gain?' '+gainTxt(t.gain):''}</li>`).join('');
-  el.innerHTML=`<summary><span class="nm">${esc(m?.name||id)}<small>${esc(id)}</small></span><span class="st"><span class="dot ${cls}"></span>${esc(r.note||lab)}${r.ms?` · ${(r.ms/1000).toFixed(0)}s`:''}</span><span class="num">${ok&&r.psl!=null?r.psl.toFixed(1):'–'}</span><span class="num" style="color:var(--good)">${ok&&r.max!=null?r.max.toFixed(1):''}</span><span class="cost">${r.cost!=null?money(r.cost):''}</span></summary>
+  el.innerHTML=`<summary><span class="nm">${esc(m?.name||id)}<small>${esc(id)}</small></span><span class="st"><span class="dot ${cls}"></span>${esc(r.note||(ok&&r.outlier?'rated · ignored as outlier':lab))}${r.ms?` · ${(r.ms/1000).toFixed(0)}s`:''}</span><span class="num">${ok&&r.psl!=null?r.psl.toFixed(1):'–'}</span><span class="num" style="color:var(--good)">${ok&&r.max!=null?r.max.toFixed(1):''}</span><span class="cost">${r.cost!=null?money(r.cost):''}</span></summary>
   <div class="body">${r.error?`<p class="err">${esc(r.error)}</p>`:''}${r.strengths?.length?`<p><b>Strengths:</b> ${esc(r.strengths.join(', '))}</p>`:''}${r.weaknesses?.length?`<p><b>Weaknesses:</b> ${esc(r.weaknesses.join(', '))}</p>`:''}${tips?`<ul>${tips}</ul>`:''}${r.haircut?`<p><b>Haircut:</b> ${esc(r.haircut.style)}${r.haircut.why?' – '+esc(r.haircut.why):''}</p>`:''}${r.products?.length?`<p><b>Products:</b> ${esc(r.products.map(p=>p.product).join('; '))}</p>`:''}${r.after?`<p><b>At max:</b> ${esc(r.after)}</p>`:''}${r.raw&&!ok?`<pre>${esc(r.raw.slice(0,3000))}</pre>`:''}</div>`;
   el.open=open;
 }

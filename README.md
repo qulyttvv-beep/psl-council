@@ -45,7 +45,8 @@ Each push to `main` redeploys automatically if the repo is connected.
    canthal tilt, brows, nose, lips, cheekbones, midface, jawline, chin, skin, hair, hairline, leanness, teeth and smile, neck and posture),
    face shape, eye type, canthal tilt and hairline, and 3–5 tips aimed at weaknesses it can see.
    Potentials are capped at realistic gains (habits +0.1–0.4, grooming +0.1–0.4, products +0.1–0.3, surgery +0.2–1.0 only for a real structural flaw).
-   Headline numbers are **weighted medians**: stronger (pricier) models count up to 5× more than tiny free ones. Turn this off under Settings.
+   Headline numbers are **weighted medians**: stronger (pricier) models count up to 5× more than tiny free ones (turn this off under Settings).
+   With 5+ ratings, any score more than 1.5 points from the median is ignored as an outlier (hollow dot), and with fewer than 5 the app warns that the score is shaky.
 7. **Advice model:** `google/gemini-3.8-flash` (about $0.03 a run) gets your photo plus the council's consensus and a reference brief
    (body-fat thresholds, haircuts by face shape, beard and brows, skincare actives and strengths, hair-loss treatment, teeth,
    and which procedure fixes which flaw). Every plan item has to name the weakness it fixes. If it fails, the app tries
