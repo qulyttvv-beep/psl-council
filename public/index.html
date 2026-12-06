@@ -8,22 +8,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calibrated instrument, direct and kind; numbers first.
+/* VOICE: a calibrated instrument, direct; numbers first.
    IDEA: a measuring bench, every AI on OpenRouter is a probe that drops a reading on one ruler.
-   PICTURE: the photo beside a long 1–8 PSL scale with one dot per model and an orange consensus pointer.
-   COLOUR and TYPE: aluminium ground, black ink, orange #ff4f00 pointer, green for potential; Geist.
-   LAYOUT: photo left, steps right; readout, scale, plan, preview, per-model log below. */
+   PICTURE: a long 1–8 PSL scale with one dot per model, an orange consensus pointer and a green max-potential line.
+   COLOUR and TYPE: aluminium ground, black ink, orange #ff4f00 pointer, green for gains; Geist.
+   LAYOUT: photo left, steps right; readout, scale, ceiling ladder, tables, preview, per-model log below. */
 :root{color-scheme:light dark;
   --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#141517,#ecedef);
   --muted:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c8cace,#33363b);--soft:light-dark(#dfe0e3,#25282c);
-  --accent:#ff4f00;--accent-ink:#fff;--good:light-dark(#13804a,#3ccf86);--bad:light-dark(#c23b3b,#ff7676);--warn:light-dark(#9a6200,#ffbf4d)}
+  --accent:#ff4f00;--accent-ink:#fff;--good:light-dark(#13804a,#3ccf86);--bad:light-dark(#c23b3b,#ff7676);--warn:light-dark(#9a6200,#ffbf4d);
+  --c-habits:var(--good);--c-grooming:light-dark(#1f6fd1,#6aa8ff);--c-products:light-dark(#a1408c,#e58bd2);--c-procedures:var(--accent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
-h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
 h3{font-size:17px;margin:0 0 8px;font-weight:600}
 p{margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:14px}
 a{color:inherit}
@@ -66,6 +67,7 @@ input[type=password],input[type=text]{flex:1 1 220px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 label.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
 label.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.scope{display:flex;flex-wrap:wrap;gap:4px 18px}
 .presets button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .est{font-size:15px}.est b{font-size:18px}
 .warn{color:var(--warn)}.err{color:var(--bad)}
@@ -79,28 +81,40 @@ details.settings{margin-top:10px}details summary{cursor:pointer;min-height:32px}
 .score{font-size:clamp(76px,13vw,136px);font-weight:700;line-height:.9;letter-spacing:-.04em}
 .score small{font-size:.32em;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:6px}
 .tier{font-size:24px;font-weight:600}
+.maxline{font-size:18px;margin-top:4px}.maxline b{color:var(--good);font-size:22px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:10px;font-size:15px;color:var(--muted)}
 .stats b{color:var(--ink);font-size:18px;margin-right:4px}
 .fig{position:relative;margin:18px 0 6px}
 .fig svg{display:block;width:100%;height:100%}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:15px}
-.bar .t{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
-.bar .t i{display:block;height:100%;background:var(--ink);border-radius:5px}
-.bar .v{text-align:right;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.section{padding-top:28px;margin-top:28px;border-top:1px solid var(--line)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th.n,td.n{text-align:right;white-space:nowrap}
+td .sub{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+tr.max td{font-weight:700;background:color-mix(in srgb,var(--good) 9%,transparent)}
+td.barcell{width:34%;vertical-align:middle}
+.tbar{display:block;height:9px;background:var(--soft);border-radius:5px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.tbar i.lo{background:var(--bad)}.tbar i.hi{background:var(--good)}
+.cat{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap;border:1.5px solid currentColor}
+.cat-habits{color:var(--c-habits)}.cat-grooming{color:var(--c-grooming)}.cat-products{color:var(--c-products)}.cat-procedures{color:var(--c-procedures)}
+.gain{color:var(--good);font-weight:700}
+.imp{font-weight:600}.imp.high{color:var(--good)}.imp.medium{color:var(--warn)}
+table.kv th{width:11em;white-space:normal;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top;padding-top:11px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:13px;white-space:normal}
+  .stack td.first{padding-inline-start:0}.stack td.first::before,.stack td.idx{display:none}.stack td:empty{display:none}.stack td.barcell{width:auto}
+  table.kv th{width:7em}}
 ul.tags{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 ul.tags li{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--bg)}
 ul.tags.good li{border-color:color-mix(in srgb,var(--good) 50%,transparent)}
 ul.tags.bad li{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
-ol.plan{list-style:none;margin:0;padding:0;counter-reset:p}
-ol.plan li{counter-increment:p;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
-ol.plan li::before{content:counter(p);font-size:28px;font-weight:700;line-height:1;color:var(--accent);grid-row:span 3}
-ol.plan .meta{font-size:14px;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap}
-.imp{font-weight:600}.imp.high{color:var(--good)}.imp.medium{color:var(--warn)}
-.section{padding-top:28px;margin-top:28px;border-top:1px solid var(--line)}
-.notice{border-left:4px solid var(--warn);padding:10px 14px;background:var(--bg);border-radius:0 10px 10px 0;margin:12px 0}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:14px}
 .card{background:var(--bg);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .card .cap{padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
@@ -114,8 +128,9 @@ ol.plan .meta{font-size:14px;color:var(--muted);display:flex;gap:6px 14px;flex-w
 .ba .wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45);text-align:center;padding:16px;font-size:15px}
 .imglist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--bg);margin:8px 0}
 .log details{border-top:1px solid var(--line)}
-.log summary{display:grid;grid-template-columns:minmax(0,1fr) 7em 3.5em 3.5em 4.5em;gap:10px;align-items:center;padding:10px 0;list-style:none;font-size:15px}
+.log summary,.log .hd{display:grid;grid-template-columns:minmax(0,1fr) 7em 3.5em 3.5em 4.5em;gap:10px;align-items:center;padding:10px 0;list-style:none;font-size:15px}
 .log summary::-webkit-details-marker{display:none}
+.log .hd{font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding-bottom:6px}
 .log .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .log .nm small{color:var(--muted);margin-left:6px}
 .log .st{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
@@ -123,8 +138,7 @@ ol.plan .meta{font-size:14px;color:var(--muted);display:flex;gap:6px 14px;flex-w
 .log .cost{text-align:right;color:var(--muted);font-size:14px}
 .log .body{padding:0 0 14px;font-size:15px}
 .log .body pre{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
-@media(max-width:600px){.log summary{grid-template-columns:minmax(0,1fr) 3.2em 3.2em}.log .st,.log .cost{display:none}}
-/* picker */
+@media(max-width:600px){.log summary,.log .hd{grid-template-columns:minmax(0,1fr) 3.2em 3.2em}.log .st,.log .cost{display:none}}
 dialog{border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);width:min(860px,96vw);max-height:90vh}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dlg{display:flex;flex-direction:column;max-height:90vh}
@@ -168,7 +182,7 @@ footer.page{padding:20px max(4vw,16px);font-size:13px;color:var(--muted);border-
 
   <div>
     <h1>Get rated by every AI on OpenRouter at once</h1>
-    <p class="muted">Each model gives you a PSL score and tips that need no products and no haircut. A head judge merges the tips into one plan, and an image model shows how you'd realistically look after following it.</p>
+    <p class="muted">Each model scores you on the PSL scale and on 17 features, then gives tips from free habits to haircuts, products and surgery. A head judge merges everything into one plan with your max potential, and an image model shows how you'd look at your max.</p>
 
     <div class="step">
       <h3><span>1</span>OpenRouter key</h3>
@@ -182,10 +196,17 @@ footer.page{padding:20px max(4vw,16px);font-size:13px;color:var(--muted);border-
     </div>
 
     <div class="step">
-      <h3><span>2</span>About the photo</h3>
+      <h3><span>2</span>About you</h3>
       <div class="seg" role="group" aria-label="Sex">
         <button type="button" data-sex="male" aria-pressed="true">Male</button>
         <button type="button" data-sex="female" aria-pressed="false">Female</button>
+      </div>
+      <p class="small muted" style="margin:14px 0 0">Tips can include</p>
+      <div class="scope">
+        <label class="chk"><input type="checkbox" checked disabled> Free habits</label>
+        <label class="chk"><input type="checkbox" data-scope="grooming"> Haircut &amp; grooming</label>
+        <label class="chk"><input type="checkbox" data-scope="products"> Products</label>
+        <label class="chk"><input type="checkbox" data-scope="procedures"> Clinic &amp; surgery</label>
       </div>
       <label class="chk"><input type="checkbox" id="adult"> The person in the photo is 18 or older</label>
       <label class="chk"><input type="checkbox" id="consent"> It's my photo, or I have the person's permission</label>
@@ -222,30 +243,40 @@ footer.page{padding:20px max(4vw,16px);font-size:13px;color:var(--muted);border-
     <div>
       <div class="tier" id="tier">Waiting for the first reading…</div>
       <div class="muted" id="tierSub"></div>
+      <div class="maxline" id="maxLine"></div>
       <div class="stats" id="stats"></div>
     </div>
   </div>
   <div class="fig" id="scaleFig" style="height:170px"><svg id="scale" role="img" aria-label="Each model's PSL score on a 1 to 8 scale"></svg></div>
-  <p class="small muted" id="scaleNote">Each dot is one model. Orange = consensus (median). Green dashes = realistic potential.</p>
+  <p class="small muted">Each dot is one model. Orange = consensus (median) now. Green dashes = your max potential.</p>
 
-  <div id="minorBox" class="notice hide"><b>Scores hidden.</b> Several models think the person in this photo may be under 18, so this app shows no rating, plan or preview. Sleep, exercise and good posture help anyone, at any age.</div>
-
-  <div class="section cols" id="featBlock">
-    <div><h2>Feature breakdown</h2><p class="small muted">Average of all models, 1–10 where 5 is average.</p><div class="bars" id="bars"></div></div>
-    <div><h2>What stands out</h2><h3>Strengths</h3><ul class="tags good" id="strengths"></ul><h3>Holding you back</h3><ul class="tags bad" id="weaknesses"></ul></div>
+  <div class="section cols">
+    <div><h2>Your ceiling</h2><p class="small muted">Median of all models. Each level adds to the ones above it.</p><div id="ladder"></div></div>
+    <div><h2>Face read</h2><p class="small muted">What most models agreed on.</p><div id="traits"></div>
+      <h3 style="margin-top:18px">Strengths</h3><ul class="tags good" id="strengths"></ul><h3>Holding you back</h3><ul class="tags bad" id="weaknesses"></ul></div>
   </div>
 
   <div class="section">
-    <h2>Your plan: no products, no haircut</h2>
+    <h2>Feature scores</h2><p class="small muted">Average of all models, 1–10 where 5 is average. Range = lowest to highest model score.</p>
+    <div id="feats"></div>
+  </div>
+
+  <div class="section">
+    <h2>Your plan</h2>
     <p class="muted" id="planSummary">Shows up when the council has finished.</p>
-    <ol class="plan" id="plan"></ol>
+    <div id="plan"></div>
     <p id="after" style="margin-top:14px"></p>
   </div>
 
+  <div class="section hide" id="cutBlock"><h2>Haircut</h2><div id="cut"></div></div>
+  <div class="section hide" id="prodBlock"><h2>Products</h2><div id="prods"></div></div>
+  <div class="section hide" id="procBlock"><h2>Clinic &amp; surgery options</h2><p class="small muted">Prescription treatments and procedures need a licensed doctor or board-certified surgeon. Costs are rough.</p><div id="procs"></div></div>
+
   <div class="section" id="previewBlock">
     <h2>How you'd look</h2>
-    <p class="muted">An image model edits your front photo to show a realistic result of the plan: same face, same hair, no makeup. Roughly $0.04–0.15 per image, depending on the model.</p>
-    <details><summary class="small">Image models (<span id="imgCount">0</span> selected)</summary>
+    <p class="muted">An image model edits your front photo to show the level you pick. Roughly $0.04–0.15 per image, depending on the model.</p>
+    <div class="row"><label class="small muted" for="imgLevel">Show me at</label><select id="imgLevel"></select></div>
+    <details style="margin-top:10px"><summary class="small">Image models (<span id="imgCount">0</span> selected)</summary>
       <div class="row small" style="margin-top:8px"><button class="btn" type="button" id="imgAll">Select all</button><button class="btn" type="button" id="imgNone">Clear</button></div>
       <div class="imglist" id="imgList"></div>
     </details>
@@ -282,20 +313,35 @@ const store={get(k,d){try{const v=localStorage.getItem('psl.'+k);return v==null?
 const money=v=>v==null?'–':v===0?'$0':v<0.01?'$'+v.toFixed(4):'$'+v.toFixed(v<1?3:2);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:null};
+const str=v=>v==null?'':String(v).trim();
 const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y);const p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return s[lo]+(s[hi]-s[lo])*(p-lo)};
 
 const DEFAULT_JUDGE='qwen/qwen4-35b-a3b', DEFAULT_PROV='makora/fp4';
+const LEVELS=[
+  {k:'habits',label:'Free habits',inc:'body fat, posture, sleep, de-puffing, training, expression'},
+  {k:'grooming',label:'Haircut & grooming',inc:'best haircut, beard and brows, glasses, style, photo technique'},
+  {k:'products',label:'Products',inc:'skincare, SPF, hair-loss and acne treatment, teeth whitening'},
+  {k:'procedures',label:'Clinic & surgery',inc:'dermatology, dental work, injectables, cosmetic surgery'}];
 const S={key:store.get('key',''),models:[],byId:new Map(),text:[],img:[],chatImg:new Set(),
   selected:new Set(store.get('selected',[])),preset:store.get('preset','budget'),
+  scope:Object.assign({grooming:true,products:true,procedures:true},store.get('scope',{})),levels:[],
   photo:null,side:null,sex:'male',results:new Map(),order:[],abort:null,running:false,spent:0,plan:null,
   imgSel:new Set(store.get('imgSel',[])),credits:null};
+const activeLevels=()=>LEVELS.filter(l=>l.k==='habits'||S.scope[l.k]);
+S.levels=activeLevels();
+const has=k=>S.levels.some(l=>l.k===k);
 
-const FEATS=[['harmony','Harmony'],['eyes','Eye area'],['jaw_chin','Jaw & chin'],['cheekbones','Cheekbones'],['nose','Nose'],['lips','Lips'],['skin','Skin'],['leanness','Facial leanness'],['dimorphism','Dimorphism']];
+const FEATS=[['harmony','Harmony'],['dimorphism','Dimorphism'],['eyes','Eye area'],['canthal_tilt','Canthal tilt'],['brows','Brows'],['nose','Nose'],['lips','Lips'],['cheekbones','Cheekbones'],['midface','Midface'],['jaw','Jawline'],['chin','Chin'],['skin','Skin'],['hair','Hair'],['hairline','Hairline'],['leanness','Facial leanness'],['smile','Teeth & smile'],['posture','Neck & posture']];
+const TRAITS=[['face_shape','Face shape'],['eye_type','Eye type'],['canthal_tilt','Canthal tilt'],['hairline','Hairline']];
 const TIERS=[[1,'Sub-3','Sub-3','below average'],[2.5,'LTN','LTN','low-tier normie, a bit below average'],[3.5,'MTN','MTN','mid-tier normie, average'],[4.5,'HTN','HTN','high-tier normie, above average'],[5.5,'Chadlite','Stacylite','very attractive'],[6.5,'Chad','Stacy','model tier'],[7.5,'Adam','Eve','theoretical max']];
 const tierOf=v=>{let t=TIERS[0];for(const r of TIERS)if(v>=r[0])t=r;return{name:S.sex==='female'?t[2]:t[1],desc:t[3]}};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
 const topPct=v=>(1-.5*(1+erf((v-4)/Math.SQRT2)))*100;
+const CATS={habits:'Habit',grooming:'Grooming',products:'Product',procedures:'Clinic'};
+const cat=k=>k?`<span class="cat cat-${esc(k)}">${esc(CATS[k]||k)}</span>`:'';
+const gainTxt=g=>g!=null&&g>0?`<span class="gain">+${g.toFixed(1)}</span>`:'';
+const td=(label,html,cls='')=>`<td data-l="${esc(label)}"${cls?` class="${cls}"`:''}>${html}</td>`;
 
 /* ---------- key ---------- */
 function hdrs(){return{'Authorization':'Bearer '+S.key,'Content-Type':'application/json','HTTP-Referer':location.protocol.startsWith('http')?location.origin:'http://localhost:8787','X-OpenRouter-Title':'PSL Council','X-Title':'PSL Council'}}
@@ -306,7 +352,7 @@ async function checkKey(){
   try{
     const r=await fetch(API+'/key',{headers:hdrs()});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
-    const d=j.data||{};let left=d.limit_remaining;
+    let left=(j.data||{}).limit_remaining;
     try{const c=await fetch(API+'/credits',{headers:hdrs()});if(c.ok){const cj=await c.json();if(cj.data)left=cj.data.total_credits-cj.data.total_usage}}catch{}
     S.credits=num(left);dot.className='dot ok';
     txt.textContent=S.credits!=null?'Key OK · '+money(S.credits)+' left':'Key OK';
@@ -336,11 +382,11 @@ async function finishOauth(){
   catch(e){$('#keyMsg').innerHTML='<span class="err">'+esc(e.message)+'</span>'}
 }
 
-/* ---------- photos ---------- */
+/* ---------- photos and options ---------- */
 let target='front';
 async function loadPhoto(file,max=1024){
   const url=URL.createObjectURL(file),img=new Image();
-  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('This image format can’t be read here. Use JPG or PNG.'));img.src=url});
+  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('This image format can\u2019t be read here. Use JPG or PNG.'));img.src=url});
     const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
     const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
     return{data:c.toDataURL('image/jpeg',.9),w,h}}finally{URL.revokeObjectURL(url)}
@@ -366,20 +412,21 @@ for(const [id,which] of [['#dropFront','front'],['#dropSide','side']]){
 }
 $('#fileIn').onchange=e=>{takeFile(e.target.files[0],target);e.target.value=''};
 document.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{S.sex=b.dataset.sex;document.querySelectorAll('[data-sex]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(S.results.size)renderSummary()});
+document.querySelectorAll('[data-scope]').forEach(i=>{i.checked=!!S.scope[i.dataset.scope];i.onchange=()=>{S.scope[i.dataset.scope]=i.checked;store.set('scope',S.scope)}});
 
 /* ---------- models ---------- */
 const chatOK=m=>(!Array.isArray(m.endpoints)||m.endpoints.includes('/api/v1/chat/completions'))&&num(m.pricing?.prompt)>=0&&!m.id.startsWith('~')&&!m.id.startsWith('openrouter/')&&!/:batch$/.test(m.id)&&(m.architecture?.output_modalities||['text']).includes('text');
 function est(m){
   const p=num(m.pricing?.prompt)||0,c=num(m.pricing?.completion)||0,req=num(m.pricing?.request)||0;
-  const inTok=1300+(S.side?2:1)*1400,outTok=1400+(m.reasoning||(m.supported_parameters||[]).includes('reasoning')?1800:0);
+  const inTok=2100+(S.side?2:1)*1400,outTok=2400+(m.reasoning||(m.supported_parameters||[]).includes('reasoning')?1800:0);
   return inTok*p+outTok*c+req;
 }
 function flagships(ms){
   const by={};for(const m of ms)if(m.est>0)(by[m.provider]??=[]).push(m);
-  return Object.values(by).filter(a=>a.length>=3).flatMap(a=>a.sort((x,y)=>y.created-x.created).filter(m=>m.est<=0.08).slice(0,2));
+  return Object.values(by).filter(a=>a.length>=3).flatMap(a=>a.sort((x,y)=>y.created-x.created).filter(m=>m.est<=0.09).slice(0,2));
 }
 const PRESETS={
-  budget:{label:'Budget',pick:ms=>ms.filter(m=>m.est<=0.002)},
+  budget:{label:'Budget',pick:ms=>ms.filter(m=>m.est<=0.0025)},
   free:{label:'Free only',pick:ms=>ms.filter(m=>m.est===0)},
   flagship:{label:'Flagships',pick:flagships},
   all:{label:'Every vision model',pick:ms=>ms},
@@ -407,11 +454,11 @@ async function loadModels(){
     S.text=all.slice().sort((x,y)=>x.id.localeCompare(y.id));
     S.models=all.filter(m=>(m.architecture?.input_modalities||[]).includes('image')).map(m=>({...m,provider:m.id.split('/')[0]}));
     for(const m of S.models){m.est=est(m);S.byId.set(m.id,m)}
-    for(const m of all)if((m.architecture?.output_modalities||[]).includes('image'))S.chatImg.add(m.id);
+    for(const m of (a.data||[]))if((m.architecture?.output_modalities||[]).includes('image'))S.chatImg.add(m.id);
     S.img=(b.data||[]).filter(m=>(m.architecture?.input_modalities||[]).includes('image')&&!/vector|utility|panorama|styles/.test(m.id));
-    if(!S.selected.size||S.preset!=='custom')applyPreset(S.preset in PRESETS?S.preset:'budget');else{renderPresets();renderEst()}
+    if(!S.selected.size||S.preset!=='custom')applyPreset(S.preset in PRESETS?S.preset:'budget');else renderEst();
     fillJudge();renderImgList();
-  }catch(e){$('#estLine').innerHTML='<span class="err">Couldn’t load the model list from OpenRouter: '+esc(e.message)+'</span>'}
+  }catch(e){$('#estLine').innerHTML='<span class="err">Couldn\u2019t load the model list from OpenRouter: '+esc(e.message)+'</span>'}
 }
 function fillJudge(){
   const want=store.get('judge',DEFAULT_JUDGE),ids=S.text.map(m=>m.id),cur=ids.includes(want)?want:ids.includes(DEFAULT_JUDGE)?DEFAULT_JUDGE:ids[0];
@@ -441,31 +488,41 @@ $('#pList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)re
 $('#pAll').onclick=()=>{$('#pList').querySelectorAll('input').forEach(i=>{i.checked=true;S.selected.add(i.dataset.id)});S.preset='custom';pickerTotal()};
 $('#pNone').onclick=()=>{$('#pList').querySelectorAll('input').forEach(i=>{i.checked=false;S.selected.delete(i.dataset.id)});S.preset='custom';pickerTotal()};
 $('#pDone').onclick=()=>$('#picker').close();
-$('#picker').addEventListener('close',()=>{saveSel();renderPresets();renderEst()});
+$('#picker').addEventListener('close',()=>{saveSel();renderEst()});
 
 /* ---------- prompts ---------- */
-const JUDGE_SYS=`You are one judge on a panel that rates facial attractiveness on the PSL scale used in looksmaxxing communities.
+const ALLOW={
+  habits:'FREE HABITS: losing body fat with diet and exercise, posture (forward head posture, neck, upper back), tongue posture and nasal breathing (be honest: in adults it mostly improves posture and how the jaw and neck look, it does not reshape bone), sleep, hydration, less sodium and alcohol, sun habits, stress, relaxing the brow and eye area, smiling, body language, neck and upper-body training.',
+  grooming:'HAIRCUT & GROOMING: the haircut that best suits their face shape and hair type (name the cut and say what to tell the barber), hairstyle and styling, beard, stubble or clean-shaven, eyebrow grooming, glasses or frames, clothes and colours that suit them, and photo technique (light, angle, distance).',
+  products:'PRODUCTS: skincare (cleanser, moisturiser, daily SPF, retinoids, vitamin C, acne treatments), hair-loss treatment (minoxidil; finasteride needs a doctor), hair and beard products, teeth whitening, lip and under-eye care, and supplements only where the evidence is decent. Name the product type and key ingredient or strength; well-known example brands are fine. Say when something needs a prescription.',
+  procedures:'CLINIC & SURGERY: dermatology (prescription tretinoin, isotretinoin for severe acne, laser, microneedling, chemical peels), dental work (aligners or braces, whitening, veneers), injectables (filler, Botox), hair transplant, and cosmetic surgery (rhinoplasty, chin or jaw implants, genioplasty, blepharoplasty, canthoplasty, buccal fat removal and similar). Be honest about cost, recovery and risks, and say it needs a licensed, board-certified professional.'};
+const BANNED='Never suggest anything dangerous: bonesmashing or any self-inflicted trauma, anabolic steroids, SARMs, DNP, melanotan or other unregulated drugs, DIY injections or procedures, crash diets, fasting or dehydration.';
+const EX_FEAT=[6,5,5,5,6,6,5,5,6,5,5,6,7,6,4,6,5];
+function judgeSys(){
+  const L=S.levels,keys=L.map(l=>l.k);
+  return `You are one judge on a panel that rates facial attractiveness on the PSL scale used in looksmaxxing communities. The user has confirmed the person in the photo is an adult (18 or older), so rate them as an adult even if they look young.
 
 PSL SCALE (1.0 to 8.0, one decimal): 4.0 = average (50th percentile) and each point is about one standard deviation. 3 = LTN, 4 = MTN, 5 = HTN, 6 = Chadlite/Stacylite, 7 = Chad/Stacy, 8 = theoretical max that almost nobody reaches. Most people are 3 to 5. Be calibrated and honest: do not inflate to be nice, do not deflate for drama.
 
-Judge only what is visible: facial harmony and proportions, eye area, jaw and chin, cheekbones, nose, lips, skin quality, facial leanness, sexual dimorphism, and the profile if a side photo is given. Allow for photo quality, lighting, lens distortion and expression. Never treat race or ethnicity as a positive or a negative.
+Judge what is visible: harmony and proportions, sexual dimorphism, eye area and canthal tilt, brows, nose, lips, cheekbones, midface, jawline, chin, skin, hair and hairline, facial leanness, teeth and smile, neck and posture, and the profile if a side photo is given. Allow for photo quality, lighting, lens distortion and expression. Never treat race or ethnicity as a positive or a negative.
 
-TIPS: the person wants to improve WITHOUT buying any products and WITHOUT haircuts. Tips may only be free habits and techniques, for example: losing body fat through diet and exercise, posture (forward head posture, neck, upper back), tongue posture and nasal breathing (be honest: in adults this mostly improves posture and how the jaw and neck look, it does not reshape bone), sleep, hydration, less sodium and alcohol to reduce puffiness, sun habits (shade, timing), stress, relaxing the brow and eye area, smiling, confident body language, bodyweight neck and upper-body training, and taking better photos (light, angle, camera distance).
-NEVER suggest: any product (skincare, supplements, makeup, tools, devices, gum, gua sha), any change to hair, beard or eyebrows, surgery, injectables, drugs, hormones or peptides, bonesmashing or anything self-inflicted, extreme diets, fasting or dehydration, or anything unsafe. Every tip must be safe, specific and honest about how much it helps.
+TIPS may come from these categories (and only these):
+${L.map(l=>'- '+ALLOW[l.k]).join('\n')}
+${BANNED}
+Every tip must be specific and honest about how much it helps. No incel slang or insults. Be direct.
 
-If the person looks under 18: set "minor_suspected" to true, "psl" and "potential_psl" to null, "features" to {}, and give only general healthy-habit tips.
-No incel slang or insults ("subhuman", "it's over", "cope", "ngmi"). Be direct and kind.
-
-Reply with ONLY one JSON object, no markdown, in exactly this shape:
-{"minor_suspected":false,"psl":4.3,"tier":"MTN","potential_psl":4.8,"confidence":0.7,
-"features":{"harmony":6,"eyes":5,"jaw_chin":6,"cheekbones":5,"nose":6,"lips":5,"skin":6,"leanness":5,"dimorphism":6},
+Reply with ONLY one JSON object, no markdown, in exactly this shape (the numbers are only examples):
+{"psl":4.3,"tier":"MTN","confidence":0.7,
+"potential":{${L.map((l,i)=>`"${l.k}":${(4.6+i*0.3).toFixed(1)}`).join(',')}},
+"features":{${FEATS.map(([k],i)=>`"${k}":${EX_FEAT[i]}`).join(',')}},
+"traits":{"face_shape":"oval|round|square|oblong|heart|diamond|triangle","eye_type":"hunter|neutral|prey","canthal_tilt":"positive|neutral|negative","hairline":"short description"},
 "strengths":["short phrase"],"weaknesses":["short phrase"],
-"tips":[{"title":"short","how":"one or two sentences","impact":"low|medium|high","timeframe":"e.g. 4-12 weeks"}],
-"after":"2-3 sentences on how this person would realistically look after 6 months of the tips"}
-Feature scores are 1-10 where 5 is average. potential_psl is the realistic ceiling using only those tips (usually 0.2 to 1.0 above psl). Give 4 to 7 tips, biggest impact first.`;
-
+"tips":[{"title":"short","category":"${keys.join('|')}","how":"1-2 specific sentences","impact":"low|medium|high","gain":0.3,"cost":"free|$|$$|$$$","timeframe":"e.g. 4-12 weeks"}],
+${has('grooming')?'"haircut":{"style":"name of the cut","why":"one sentence","ask_barber":"what to tell the barber"},\n':''}${has('products')?'"products":[{"product":"type + key ingredient or strength","for":"what it fixes","use":"how to use it","price":"$|$$|$$$"}],\n':''}"after":"2-3 sentences on how they would realistically look at their max potential"}
+Rules: "psl" is how they look now. "potential" is cumulative: each level includes everything in the levels before it, so the values never go down, and the last one is their realistic max. Feature scores are 1-10 where 5 is average. "gain" is how many PSL points that tip alone could add. Give 6 to 10 tips covering every allowed category, biggest gain first${has('products')?', and 3 to 6 products':''}.`;
+}
 const userMsg=()=>{
-  const parts=[{type:'text',text:`Rate this ${S.sex==='female'?'woman':'man'}. ${S.side?'The first image is the front photo, the second is the side profile.':'Front photo attached.'} Reply with the JSON object only.`},{type:'image_url',image_url:{url:S.photo.data}}];
+  const parts=[{type:'text',text:`Rate this ${S.sex==='female'?'woman':'man'} (confirmed 18+). ${S.side?'The first image is the front photo, the second is the side profile.':'Front photo attached.'} Reply with the JSON object only.`},{type:'image_url',image_url:{url:S.photo.data}}];
   if(S.side)parts.push({type:'image_url',image_url:{url:S.side.data}});
   return parts;
 };
@@ -494,22 +551,28 @@ function pickEffort(m){
   const e=m.reasoning?.supported_efforts;if(!e?.length)return'low';
   return['low','minimal','medium','high','xhigh','max'].find(x=>e.includes(x))||null;
 }
-function normTips(a){return(Array.isArray(a)?a:[]).map(t=>typeof t==='string'?{title:t,how:''}:{title:String(t.title||t.tip||'').trim(),how:String(t.how||t.details||t.description||'').trim(),impact:String(t.impact||'').toLowerCase(),timeframe:String(t.timeframe||'')}).filter(t=>t.title).slice(0,8)}
+const catOf=c=>{c=str(c).toLowerCase();return LEVELS.some(l=>l.k===c)?c:/groom|hair|cut|beard|style/.test(c)?'grooming':/product|skin|serum/.test(c)?'products':/clinic|surg|procedure|derm|dental|inject/.test(c)?'procedures':'habits'};
+function normTips(a){return(Array.isArray(a)?a:[]).map(t=>typeof t==='string'?{title:t,how:'',category:'habits'}:{title:str(t.title||t.tip),how:str(t.how||t.details||t.description),category:catOf(t.category),impact:str(t.impact).toLowerCase(),gain:num(t.gain)!=null?clamp(num(t.gain),0,3):null,cost:str(t.cost),timeframe:str(t.timeframe)}).filter(t=>t.title).slice(0,12)}
+function normProducts(a){return(Array.isArray(a)?a:[]).map(p=>typeof p==='string'?{product:p}:{product:str(p.product||p.name),for:str(p.for||p.fixes),use:str(p.use||p.how),price:str(p.price),votes:num(p.votes)}).filter(p=>p.product).slice(0,12)}
+function normCut(c){if(!c)return null;if(typeof c==='string')return{style:c};const o={style:str(c.style||c.name),why:str(c.why),ask_barber:str(c.ask_barber||c.barber),avoid:str(c.avoid)};return o.style?o:null}
 function normalize(p){
-  const o={minor:!!p.minor_suspected,psl:num(p.psl),potential:num(p.potential_psl),confidence:num(p.confidence),features:{},
+  const o={psl:num(p.psl),confidence:num(p.confidence),pot:{},max:null,features:{},traits:{},
     strengths:(Array.isArray(p.strengths)?p.strengths:[]).map(String).slice(0,6),weaknesses:(Array.isArray(p.weaknesses)?p.weaknesses:[]).map(String).slice(0,6),
-    tips:normTips(p.tips),after:String(p.after||'')};
+    tips:normTips(p.tips),haircut:normCut(p.haircut),products:normProducts(p.products),after:str(p.after)};
   if(o.psl!=null)o.psl=clamp(o.psl,1,8);
-  if(o.potential!=null)o.potential=clamp(Math.max(o.potential,o.psl??1),1,8);
+  let prev=o.psl??1;
+  if(p.potential&&typeof p.potential==='object'){for(const l of S.levels){let v=num(p.potential[l.k]);if(v==null)continue;v=clamp(Math.max(v,prev),1,8);o.pot[l.k]=v;prev=v;o.max=v}}
+  else{const v=num(p.potential??p.potential_psl);if(v!=null)o.max=clamp(Math.max(v,prev),1,8)}
   for(const [k] of FEATS){const v=num(p.features?.[k]);if(v!=null)o.features[k]=clamp(v,1,10)}
+  for(const [k] of TRAITS){const v=str(p.traits?.[k]);if(v)o.traits[k]=v}
   return o;
 }
-async function judgeOne(id){
+async function judgeOne(id,sys){
   const m=S.byId.get(id),r=S.results.get(id);if(!m||S.abort.signal.aborted)return;
   r.status='running';r.t0=performance.now();renderRow(id);
   const sp=m.supported_parameters||[],eff=pickEffort(m);
   const maxOut=m.top_provider?.max_completion_tokens||100000;
-  const body={model:id,messages:[{role:'system',content:JUDGE_SYS},{role:'user',content:userMsg()}],max_tokens:Math.min(eff?6000:2000,maxOut),usage:{include:true}};
+  const body={model:id,messages:[{role:'system',content:sys},{role:'user',content:userMsg()}],max_tokens:Math.min(eff?8000:3000,maxOut),usage:{include:true}};
   if(sp.includes('temperature'))body.temperature=0.3;
   if(sp.includes('response_format'))body.response_format={type:'json_object'};
   if(eff)body.reasoning={effort:eff,exclude:true};
@@ -528,16 +591,13 @@ async function judgeOne(id){
     const p=parseJSON(text);
     if(!p){
       if(ch?.finish_reason==='content_filter'||(text&&text.length<1500&&REFUSE.test(text)))r.status='declined';
-      else{r.status='failed';r.error=text?'Answer wasn’t valid JSON':(ch?.finish_reason==='length'?'Ran out of tokens while thinking':'Empty answer')}
+      else{r.status='failed';r.error=text?'Answer wasn\u2019t valid JSON':(ch?.finish_reason==='length'?'Ran out of tokens while thinking':'Empty answer')}
     }else{
       Object.assign(r,normalize(p));
-      if(r.minor)r.status='minor';
-      else if(r.psl==null){r.status=REFUSE.test(text)?'declined':'failed';r.error='No score in the answer'}
+      if(r.psl==null){r.status=REFUSE.test(text)?'declined':'failed';r.error='No score in the answer'}
       else r.status='done';
     }
-  }catch(e){
-    r.status=S.abort.signal.aborted?'stopped':e.name==='TimeoutError'?'timeout':'failed';r.error=e.message;
-  }
+  }catch(e){r.status=S.abort.signal.aborted?'stopped':e.name==='TimeoutError'?'timeout':'failed';r.error=e.message}
   r.ms=performance.now()-r.t0;r.note='';renderRow(id);queueSummary();
 }
 async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length&&!S.abort.signal.aborted)await fn(items[i++])}))}
@@ -548,28 +608,31 @@ async function run(){
   if(S.running)return;
   if(!S.key)return msg('Add your OpenRouter key first.');
   if(!S.photo)return msg('Add a front photo first.');
-  if(!$('#adult').checked)return msg('This app only rates adults. Tick the 18+ box.');
-  if(!$('#consent').checked)return msg('Tick the box confirming it’s your photo or you have permission.');
+  if(!$('#adult').checked)return msg('Tick the 18+ box to continue.');
+  if(!$('#consent').checked)return msg('Tick the box confirming it\u2019s your photo or you have permission.');
   const ids=[...S.selected].filter(id=>S.byId.has(id));
   if(!ids.length)return msg('Pick at least one model.');
   const t=selTotal(),cap=+$('#cap').value||0;
   if(S.credits!=null&&t>S.credits&&!confirm(`This run may cost about ${money(t)} but your key has ${money(S.credits)} left. Some models will fail when credit runs out. Run anyway?`))return;
   if(t>cap&&!confirm(`${ids.length} models, about ${money(t)} for this run. Go ahead?`))return;
-  msg('');S.running=true;S.abort=new AbortController();S.spent=0;S.plan=null;
+  msg('');S.running=true;S.abort=new AbortController();S.spent=0;S.plan=null;S.levels=activeLevels();
   S.order=ids.sort((a,b)=>S.byId.get(a).est-S.byId.get(b).est);
   S.results=new Map(ids.map(id=>[id,{id,status:'queued'}]));
-  $('#results').classList.remove('hide');$('#gallery').innerHTML='';$('#plan').innerHTML='';$('#after').innerHTML='';
+  $('#results').classList.remove('hide');
+  for(const s of ['#gallery','#plan','#after','#cut','#prods','#procs'])$(s).innerHTML='';
+  for(const s of ['#cutBlock','#prodBlock','#procBlock'])$(s).classList.add('hide');
   $('#planSummary').textContent='The head judge writes your plan once the council has finished.';
-  $('#genBtn').disabled=true;$('#genMsg').textContent='Available after the council finishes.';
+  $('#genBtn').disabled=true;$('#genMsg').textContent='Available after the council finishes.';fillLevelSel();
   $('#runBtn').disabled=true;$('#stopBtn').classList.remove('hide');
   buildLog();renderSummary();
   $('#results').scrollIntoView({behavior:'smooth',block:'start'});
-  await pool(S.order,clamp(+$('#conc').value||8,1,32),judgeOne);
-  for(const r of S.results.values())if(r.status==='queued'||r.status==='running')r.status='stopped',renderRow(r.id);
+  const sys=judgeSys();
+  await pool(S.order,clamp(+$('#conc').value||8,1,32),id=>judgeOne(id,sys));
+  for(const r of S.results.values())if(r.status==='queued'||r.status==='running'){r.status='stopped';renderRow(r.id)}
   renderSummary();
   const valid=[...S.results.values()].filter(r=>r.status==='done');
-  if(valid.length&&!isMinor())await headJudge(valid);
-  else if(!valid.length)$('#planSummary').textContent=isMinor()?'Plan skipped.':'No model returned a usable rating, so there is nothing to merge. Check the log below for errors.';
+  if(valid.length)await headJudge(valid);
+  else $('#planSummary').textContent='No model returned a usable rating, so there is nothing to merge. Check the log below for errors.';
   S.running=false;$('#runBtn').disabled=false;$('#stopBtn').classList.add('hide');
   if(S.key)checkKey();
 }
@@ -577,82 +640,112 @@ $('#runBtn').onclick=run;
 $('#stopBtn').onclick=()=>{S.abort?.abort();$('#stopBtn').classList.add('hide')};
 
 /* ---------- head judge ---------- */
-const BUCKETS=[[/fat|lean|weight|calor|diet|deficit|protein/,'Lower your body fat'],[/posture|forward head|neck|chin tuck|shoulder|back/,'Fix head and neck posture'],[/tongue|mew|breath|nasal|mouth/,'Tongue posture and nasal breathing'],[/sleep|rest/,'Sleep 7–9 hours'],[/water|hydrat|sodium|salt|alcohol|puff|bloat/,'De-puff: water, less salt and alcohol'],[/sun|shade|uv/,'Smarter sun habits'],[/smile|express|brow|squint|eye|tension|relax/,'Relax your expression'],[/photo|light|angle|camera|lens|selfie/,'Take better photos'],[/train|exercise|lift|cardio|workout|gym|push|pull/,'Train regularly'],[/stress|cortisol|meditat/,'Manage stress']];
+const BUCKETS=[[/fat|lean|weight|calor|diet|deficit|protein/,'Lower your body fat'],[/posture|forward head|chin tuck|shoulder/,'Fix head and neck posture'],[/tongue|mew|breath|nasal/,'Tongue posture and nasal breathing'],[/sleep|rest/,'Sleep 7–9 hours'],[/water|hydrat|sodium|salt|alcohol|puff|bloat/,'De-puff: water, less salt and alcohol'],[/sun|shade/,'Smarter sun habits'],[/smile|express|squint|tension|relax/,'Relax your expression'],[/train|exercise|lift|cardio|workout|gym|neck/,'Train regularly'],[/stress|cortisol|meditat/,'Manage stress']];
 function localPlan(valid){
-  const g=new Map();
-  for(const r of valid)for(const t of r.tips){const s=(t.title+' '+t.how).toLowerCase();const b=BUCKETS.find(([re])=>re.test(s));const k=b?b[1]:t.title;
-    if(!g.has(k))g.set(k,{title:k,how:t.how,why:'',impact:t.impact,timeframe:t.timeframe,votes:0,seen:new Set()});const e=g.get(k);if(!e.seen.has(r.id)){e.seen.add(r.id);e.votes++}}
-  return{summary:'',plan:[...g.values()].sort((a,b)=>b.votes-a.votes).slice(0,8),after:valid.find(r=>r.after)?.after||'',image_edits:[]};
+  const g=new Map(),pr=new Map(),cuts=new Map(),pc=new Map();
+  for(const r of valid){
+    for(const t of r.tips){
+      if(t.category==='procedures'){const k=t.title.toLowerCase();const e=pc.get(k)||{procedure:t.title,fixes:t.how,gain:t.gain,cost:t.cost,risk:'',votes:0};e.votes++;pc.set(k,e);continue}
+      const b=t.category==='habits'?BUCKETS.find(([re])=>re.test((t.title+' '+t.how).toLowerCase())):null,k=b?b[1]:t.title.toLowerCase();
+      const e=g.get(k)||{title:b?b[1]:t.title,category:t.category,why:'',how:t.how,impact:t.impact,gain:t.gain,cost:t.cost,timeframe:t.timeframe,votes:0};e.votes++;g.set(k,e);
+    }
+    for(const p of r.products||[]){const k=p.product.toLowerCase();const e=pr.get(k)||{...p,votes:0};e.votes++;pr.set(k,e)}
+    if(r.haircut?.style){const k=r.haircut.style.toLowerCase();const e=cuts.get(k)||{...r.haircut,n:0};e.n++;cuts.set(k,e)}
+  }
+  const top=m=>[...m.values()].sort((a,b)=>b.votes-a.votes);
+  return{summary:'',plan:top(g).slice(0,14),products:top(pr).slice(0,10),procedures:top(pc).slice(0,8),haircut:[...cuts.values()].sort((a,b)=>b.n-a.n)[0]||null,after:valid.find(r=>r.after)?.after||'',image_edits:{}};
 }
 async function headJudge(valid){
   const model=$('#judgeSel').value,prov=$('#judgeProv').value.trim(),effort=$('#judgeEffort').value;
-  const scores=valid.map(r=>r.psl);
+  const keys=S.levels.map(l=>l.k);
   $('#planSummary').innerHTML=`<span class="dot run" style="display:inline-block;margin-right:8px"></span>Head judge (${esc(model)}) is merging ${valid.length} verdicts…`;
-  const digest=valid.map(r=>({model:r.id,psl:r.psl,potential:r.potential,strengths:r.strengths,weaknesses:r.weaknesses,tips:r.tips.map(t=>({title:t.title,how:t.how.slice(0,220),impact:t.impact}))}));
-  const prompt=`${valid.length} AI models each rated the same ${S.sex==='female'?'woman':'man'} on the PSL scale and gave improvement tips. Consensus (median) PSL: ${median(scores).toFixed(1)}.
+  const digest=valid.map(r=>({model:r.id,psl:r.psl,potential:r.pot,strengths:r.strengths,weaknesses:r.weaknesses,
+    tips:r.tips.map(t=>({t:t.title,c:t.category,how:t.how.slice(0,200),gain:t.gain,cost:t.cost})),haircut:r.haircut?.style,products:(r.products||[]).map(p=>p.product+(p.for?' ('+p.for+')':''))}));
+  const prompt=`${valid.length} AI models each rated the same ${S.sex==='female'?'woman':'man'} (an adult) on the PSL scale and gave improvement advice. Consensus (median) PSL now: ${median(valid.map(r=>r.psl)).toFixed(1)}. Allowed advice categories: ${S.levels.map(l=>l.label).join(', ')}.
 
-Merge their advice into one plan. Rules: keep only safe tips that cost nothing: no products of any kind, no hair, beard or eyebrow changes, no surgery, injectables, drugs, hormones, bonesmashing, extreme diets or fasting. Drop any tip that breaks a rule. Merge duplicates and rank by impact and by how many models agreed ("votes" = number of models that gave that tip).
+Merge their advice. Merge duplicates, rank by gain and by how many models agreed ("votes" = number of models that gave it). ${BANNED} Drop anything like that.
 
 Reply with ONLY this JSON object:
-{"summary":"2-3 honest, kind sentences about where this person stands and what matters most",
+{"summary":"2-3 honest sentences: where they stand now, their realistic max, and the biggest levers",
 "strengths":["3-5 short phrases most models agreed on"],
 "weaknesses":["3-5 short phrases most models agreed on"],
-"plan":[{"title":"short","why":"one sentence","how":"specific steps, 1-3 sentences","impact":"low|medium|high","timeframe":"e.g. 8-12 weeks","votes":3}],
-"after":"2-3 sentences: how they would realistically look after 6 months",
-"image_edits":["3-6 purely visual changes the plan would realistically cause, e.g. 'slightly leaner lower face and sharper jawline from about 4% less body fat'. Nothing about hair, makeup or clothes."]}
-Give 5 to 8 plan items.
+"plan":[{"title":"short","category":"${keys.filter(k=>k!=='procedures').join('|')}","why":"one sentence","how":"specific steps, 1-3 sentences","impact":"low|medium|high","gain":0.4,"cost":"free|$|$$|$$$","timeframe":"e.g. 8-12 weeks","votes":12}],
+${has('grooming')?'"haircut":{"style":"the best cut for them","why":"one sentence","ask_barber":"exactly what to tell the barber","avoid":"cuts to avoid"},\n':''}${has('products')?'"products":[{"product":"type + key ingredient or strength (example brand ok)","for":"what it fixes","use":"how and when to use it","price":"$|$$|$$$","votes":5}],\n':''}${has('procedures')?'"procedures":[{"procedure":"name","fixes":"what it fixes","gain":0.5,"cost":"rough USD range","risk":"main risks and recovery","votes":3}],\n':''}"after":"2-3 sentences: how they would realistically look at their max",
+"image_edits":{${keys.map(k=>`"${k}":["purely visual change from the ${k} advice"]`).join(',')}}}
+Give 8 to 14 plan items sorted by gain, covering every category${has('procedures')?' except procedures, which go only in "procedures" (3-8 items)':''}${has('products')?'; 4 to 10 products':''}. image_edits are 2-5 short visual changes per level that an image editor could apply to their photo.
 
 The models' answers:
 ${JSON.stringify(digest)}`;
-  const body={model,messages:[{role:'user',content:prompt}],max_tokens:8000,usage:{include:true},reasoning:{effort,exclude:true}};
+  const body={model,messages:[{role:'user',content:prompt}],max_tokens:12000,usage:{include:true},reasoning:{effort,exclude:true}};
   if(prov)body.provider={only:[prov],allow_fallbacks:false};
   let plan=null,note='';
   try{
-    let res=await call('/chat/completions',body,240000);
-    if(!res.r.ok&&prov){note=`Provider ${prov} didn’t take the request (${res.j.error?.message||res.r.status}), so any provider was used. `;delete body.provider;res=await call('/chat/completions',body,240000)}
+    let res=await call('/chat/completions',body,300000);
+    if(!res.r.ok&&prov){note=`Provider ${prov} didn\u2019t take the request (${res.j.error?.message||res.r.status}), so any provider was used. `;delete body.provider;res=await call('/chat/completions',body,300000)}
     if(!res.r.ok||res.j.error)throw new Error(res.j.error?.message||('HTTP '+res.r.status));
     const u=res.j.usage||{};S.spent+=num(u.cost)||0;
     const rt=u.completion_tokens_details?.reasoning_tokens;
     plan=parseJSON(contentText(res.j.choices?.[0]?.message?.content));
-    if(!plan||!Array.isArray(plan.plan))throw new Error('Head judge answer wasn’t valid JSON');
+    if(!plan||!Array.isArray(plan.plan))throw new Error('Head judge answer wasn\u2019t valid JSON');
     note+=`Merged by ${model}${rt?` after ${rt.toLocaleString()} reasoning tokens`:''}.`;
   }catch(e){if(S.abort.signal.aborted)note='Stopped. ';plan=localPlan(valid);note+=`Head judge failed (${e.message}), so tips were grouped locally by how many models gave them.`}
-  plan.plan=(plan.plan||[]).map(t=>({title:String(t.title||''),why:String(t.why||''),how:String(t.how||''),impact:String(t.impact||'').toLowerCase(),timeframe:String(t.timeframe||''),votes:num(t.votes)})).filter(t=>t.title);
+  plan.plan=(plan.plan||[]).map(t=>({title:str(t.title),category:catOf(t.category),why:str(t.why),how:str(t.how),impact:str(t.impact).toLowerCase(),gain:num(t.gain),cost:str(t.cost),timeframe:str(t.timeframe),votes:num(t.votes)})).filter(t=>t.title);
+  plan.products=normProducts(plan.products);
+  plan.procedures=(Array.isArray(plan.procedures)?plan.procedures:[]).map(p=>({procedure:str(p.procedure||p.name),fixes:str(p.fixes),gain:num(p.gain),cost:str(p.cost),risk:str(p.risk),votes:num(p.votes)})).filter(p=>p.procedure);
+  plan.haircut=normCut(plan.haircut);
+  if(!plan.image_edits||typeof plan.image_edits!=='object'||Array.isArray(plan.image_edits))plan.image_edits={habits:Array.isArray(plan.image_edits)?plan.image_edits:[]};
   plan.note=note;S.plan=plan;renderPlan();renderSummary();
   if(S.img.length){$('#genBtn').disabled=false;$('#genMsg').textContent=''}
 }
 function renderPlan(){
   const p=S.plan;if(!p)return;
   $('#planSummary').innerHTML=(p.summary?esc(p.summary)+' ':'')+`<span class="small">${esc(p.note)}</span>`;
-  $('#plan').innerHTML=p.plan.map(t=>`<li><h3 style="margin:0">${esc(t.title)}</h3><div class="meta">${t.impact?`<span class="imp ${esc(t.impact)}">${esc(t.impact)} impact</span>`:''}${t.timeframe?`<span>${esc(t.timeframe)}</span>`:''}${t.votes?`<span>${t.votes} model${t.votes===1?'':'s'} suggested this</span>`:''}</div><div>${t.why?esc(t.why)+' ':''}${esc(t.how)}</div></li>`).join('')
-;
-  $('#after').innerHTML=p.after?`<b>In six months, if you stick to it:</b> ${esc(p.after)}`:'';
+  $('#plan').innerHTML=p.plan.length?`<table class="stack"><thead><tr><th class="n">#</th><th>What to do</th><th>Type</th><th class="n">Gain</th><th>Impact</th><th>Cost</th><th>Time</th><th class="n">Models</th></tr></thead><tbody>${p.plan.map((t,i)=>`<tr>${td('#',i+1,'n idx')}${td('',`<b>${esc(t.title)}</b><span class="sub">${esc([t.why,t.how].filter(Boolean).join(' '))}</span>`,'first')}${td('Type',cat(t.category))}${td('Gain',gainTxt(t.gain),'n')}${td('Impact',t.impact?`<span class="imp ${esc(t.impact)}">${esc(t.impact)}</span>`:'')}${td('Cost',esc(t.cost))}${td('Time',esc(t.timeframe))}${td('Models',t.votes??'','n')}</tr>`).join('')}</tbody></table>`:'';
+  $('#after').innerHTML=p.after?`<b>At your max:</b> ${esc(p.after)}`:'';
+  const c=p.haircut;
+  $('#cutBlock').classList.toggle('hide',!(has('grooming')&&c));
+  if(c)$('#cut').innerHTML=`<table class="kv"><tbody>${[['Cut',`<b>${esc(c.style)}</b>`],['Why',esc(c.why)],['Tell your barber',esc(c.ask_barber)],['Avoid',esc(c.avoid)]].filter(([,v])=>v).map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
+  $('#prodBlock').classList.toggle('hide',!(has('products')&&p.products.length));
+  $('#prods').innerHTML=p.products.length?`<table class="stack"><thead><tr><th>Product</th><th>Fixes</th><th>How to use</th><th>Price</th><th class="n">Models</th></tr></thead><tbody>${p.products.map(x=>`<tr>${td('',`<b>${esc(x.product)}</b>`,'first')}${td('Fixes',esc(x.for))}${td('How to use',esc(x.use))}${td('Price',esc(x.price))}${td('Models',x.votes??'','n')}</tr>`).join('')}</tbody></table>`:'';
+  $('#procBlock').classList.toggle('hide',!(has('procedures')&&p.procedures.length));
+  $('#procs').innerHTML=p.procedures.length?`<table class="stack"><thead><tr><th>Procedure</th><th>Fixes</th><th class="n">Gain</th><th>Cost</th><th>Risks &amp; recovery</th><th class="n">Models</th></tr></thead><tbody>${p.procedures.map(x=>`<tr>${td('',`<b>${esc(x.procedure)}</b>`,'first')}${td('Fixes',esc(x.fixes))}${td('Gain',gainTxt(x.gain),'n')}${td('Cost',esc(x.cost))}${td('Risks',esc(x.risk))}${td('Models',x.votes??'','n')}</tr>`).join('')}</tbody></table>`:'';
 }
 
 /* ---------- summary rendering ---------- */
-const isMinor=()=>{const rs=[...S.results.values()],m=rs.filter(r=>r.status==='minor').length,ans=rs.filter(r=>r.status==='minor'||r.status==='done').length;return m>0&&m>=Math.max(1,ans/3)};
 let qs=0;function queueSummary(){if(qs)return;qs=requestAnimationFrame(()=>{qs=0;renderSummary()})}
+function ladder(done){
+  const now=median(done.map(r=>r.psl));if(now==null)return{rows:[],max:null};
+  const rows=[{label:'Now',inc:'how you look today',v:now,gain:null}];let prev=now;
+  for(const l of S.levels){const v=median(done.map(r=>r.pot?.[l.k]).filter(x=>x!=null));if(v==null)continue;const val=Math.max(v,prev);rows.push({label:'+ '+l.label,inc:l.inc,v:val,gain:val-prev});prev=val}
+  if(rows.length===1){const v=median(done.map(r=>r.max).filter(x=>x!=null));if(v!=null&&v>now)rows.push({label:'Max',inc:'everything',v,gain:v-now})}
+  return{rows,max:rows[rows.length-1].v};
+}
 function renderSummary(){
-  const rs=[...S.results.values()],done=rs.filter(r=>r.status==='done'),minor=isMinor();
+  const rs=[...S.results.values()],done=rs.filter(r=>r.status==='done');
   const c=s=>rs.filter(r=>r.status===s).length,pending=c('queued')+c('running');
-  const sc=done.map(r=>r.psl),pot=done.map(r=>r.potential).filter(v=>v!=null);
-  $('#minorBox').classList.toggle('hide',!minor);$('#featBlock').classList.toggle('hide',minor);$('#previewBlock').classList.toggle('hide',minor);
-  $('#scaleFig').classList.toggle('hide',minor);$('#scaleNote').classList.toggle('hide',minor);
-  const med=median(sc),pm=median(pot);
-  if(minor||med==null){$('#score').innerHTML='–<small>/ 8</small>';$('#tier').textContent=minor?'No rating shown':pending?'Waiting for the first reading…':'No usable ratings';$('#tierSub').textContent=''}
-  else{const t=tierOf(med);$('#score').innerHTML=med.toFixed(1)+'<small>/ 8</small>';$('#tier').textContent=`${t.name} · ${t.desc}`;
-    const tp=topPct(med),where=med>=4?`About top ${tp<1?tp.toFixed(1):Math.round(tp)}% of people`:`Around percentile ${Math.round(100-tp)}`;$('#tierSub').textContent=`${where} · realistic potential ${pm!=null?pm.toFixed(1)+' (+'+Math.max(0,pm-med).toFixed(1)+')':'–'}`}
+  const sc=done.map(r=>r.psl),med=median(sc),L=ladder(done);
+  if(med==null){$('#score').innerHTML='–<small>/ 8</small>';$('#tier').textContent=pending?'Waiting for the first reading…':'No usable ratings';$('#tierSub').textContent='';$('#maxLine').textContent=''}
+  else{const t=tierOf(med),tp=topPct(med);$('#score').innerHTML=med.toFixed(1)+'<small>/ 8</small>';$('#tier').textContent=`${t.name} · ${t.desc}`;
+    $('#tierSub').textContent=med>=4?`About top ${tp<1?tp.toFixed(1):Math.round(tp)}% of people`:`Around percentile ${Math.round(100-tp)}`;
+    $('#maxLine').innerHTML=L.max!=null&&L.max>med?`Max potential <b>${L.max.toFixed(1)}</b> <span class="muted">(+${(L.max-med).toFixed(1)}, ${esc(tierOf(L.max).name)})</span>`:''}
   const spread=sc.length>=4?`${quant(sc,.25).toFixed(1)}–${quant(sc,.75).toFixed(1)}`:'–';
-  $('#stats').innerHTML=[[done.length,'rated'],[c('declined'),'declined'],[c('failed')+c('timeout'),'failed'],[c('minor'),'flagged under 18'],[pending,'still working'],[spread,'middle half of scores'],[money(S.spent),'spent']].filter(([v,l])=>!((l==='still working'||l==='flagged under 18')&&!v)).map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('');
-  drawScale();
-  const bars=FEATS.map(([k,l])=>{const v=done.map(r=>r.features?.[k]).filter(x=>x!=null);return v.length?`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${(v.reduce((a,b)=>a+b,0)/v.length)*10}%"></i></span><span class="v">${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}</span></div>`:''}).join('');
-  $('#bars').innerHTML=bars||'<p class="muted small">No feature scores yet.</p>';
-  const top=(key)=>{if(S.plan?.[key]?.length)return S.plan[key];const cnt=new Map();for(const r of done)for(const s of r[key]){const k=s.toLowerCase().trim();cnt.set(k,(cnt.get(k)||{t:s,n:0}));cnt.get(k).n++}return[...cnt.values()].sort((a,b)=>b.n-a.n).slice(0,6).map(x=>x.t)};
+  $('#stats').innerHTML=[[done.length,'rated'],[c('declined'),'declined'],[c('failed')+c('timeout'),'failed'],[pending,'still working'],[spread,'middle half of scores'],[money(S.spent),'spent']].filter(([v,l])=>!(l==='still working'&&!v)).map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('');
+  drawScale(L.max);
+  $('#ladder').innerHTML=L.rows.length?`<table class="stack"><thead><tr><th>Level</th><th class="n">PSL</th><th class="n">Gain</th><th>Tier</th></tr></thead><tbody>${L.rows.map((r,i)=>`<tr${i===L.rows.length-1&&i>0?' class="max"':''}>${td('',`<b>${esc(r.label)}</b><span class="sub">${esc(r.inc)}</span>`,'first')}${td('PSL',r.v.toFixed(1),'n')}${td('Gain',r.gain!=null?`<span class="gain">+${r.gain.toFixed(1)}</span>`:'','n')}${td('Tier',esc(tierOf(r.v).name))}</tr>`).join('')}</tbody></table>`:'<p class="muted small">No scores yet.</p>';
+  const tr=TRAITS.map(([k,l])=>{const cnt=new Map();for(const r of done){const v=r.traits?.[k];if(v){const key=v.toLowerCase();const e=cnt.get(key)||{v,n:0};e.n++;cnt.set(key,e)}}
+    const tot=[...cnt.values()].reduce((a,e)=>a+e.n,0);if(!tot)return'';const top=[...cnt.values()].sort((a,b)=>b.n-a.n)[0];
+    return`<tr>${td('',esc(l),'first')}${td('Consensus',`<b>${esc(top.v)}</b>`)}${td('Agree',Math.round(top.n/tot*100)+'%','n')}</tr>`}).join('');
+  $('#traits').innerHTML=tr?`<table class="stack"><thead><tr><th>Trait</th><th>Consensus</th><th class="n">Agree</th></tr></thead><tbody>${tr}</tbody></table>`:'<p class="muted small">No reads yet.</p>';
+  const fr=FEATS.map(([k,l])=>{const v=done.map(r=>r.features?.[k]).filter(x=>x!=null);if(!v.length)return'';const a=v.reduce((x,y)=>x+y,0)/v.length;
+    return`<tr>${td('',esc(l),'first')}${td('Score',`<b>${a.toFixed(1)}</b>`,'n')}${td('',`<span class="tbar"><i class="${a<4.5?'lo':a>=6.5?'hi':''}" style="width:${a*10}%"></i></span>`,'barcell')}${td('Range',`${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))}`,'n')}</tr>`}).join('');
+  $('#feats').innerHTML=fr?`<table class="stack"><thead><tr><th>Feature</th><th class="n">Score</th><th></th><th class="n">Range</th></tr></thead><tbody>${fr}</tbody></table>`:'<p class="muted small">No feature scores yet.</p>';
+  const top=key=>{if(S.plan?.[key]?.length)return S.plan[key];const cnt=new Map();for(const r of done)for(const s of r[key]||[]){const k=s.toLowerCase().trim();if(!cnt.has(k))cnt.set(k,{t:s,n:0});cnt.get(k).n++}return[...cnt.values()].sort((a,b)=>b.n-a.n).slice(0,6).map(x=>x.t)};
   $('#strengths').innerHTML=top('strengths').map(s=>`<li>${esc(s)}</li>`).join('')||'<li>–</li>';
   $('#weaknesses').innerHTML=top('weaknesses').map(s=>`<li>${esc(s)}</li>`).join('')||'<li>–</li>';
 }
-const scaleSvg=$('#scale');
-function drawScale(){
+const scaleSvg=$('#scale');let lastMax=null;
+function drawScale(maxV){
+  if(maxV!==undefined)lastMax=maxV;
   const s=scaleSvg,W=s.clientWidth;if(!W)return;
   const done=[...S.results.values()].filter(r=>r.status==='done').sort((a,b)=>a.psl-b.psl);
   const pad=Math.min(28,W*.05),x=v=>pad+(v-1)/7*(W-2*pad),narrow=W<520;
@@ -666,28 +759,29 @@ function drawScale(){
       if(!narrow&&v>=3)g+=`<text x="${x(v)}" y="${base+46}" text-anchor="middle" font-size="12" fill="${muted}">${esc(tierOf(v).name)}</text>`}}
   const r0=Math.min(5,step/2-.5);
   for(const {r,i} of dots)g+=`<circle cx="${x(r.psl)}" cy="${base-10-i*step}" r="${r0}" fill="${ink}" fill-opacity=".55"><title>${esc((S.byId.get(r.id)?.name||r.id)+': '+r.psl.toFixed(1))}</title></circle>`;
-  const sc=done.map(r=>r.psl),pot=done.map(r=>r.potential).filter(v=>v!=null);
-  if(sc.length){const m=median(sc),p=median(pot);
-    if(p!=null&&p>m+.05)g+=`<line x1="${x(p)}" x2="${x(p)}" y1="18" y2="${base}" stroke="${good}" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(p)+6}" y="30" font-size="13" fill="${good}" font-weight="600">${p.toFixed(1)}</text>`;
+  const sc=done.map(r=>r.psl);
+  if(sc.length){const m=median(sc),p=lastMax;
+    if(p!=null&&p>m+.05)g+=`<line x1="${x(p)}" x2="${x(p)}" y1="18" y2="${base}" stroke="${good}" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(p)+6}" y="30" font-size="13" fill="${good}" font-weight="600">max ${p.toFixed(1)}</text>`;
     g+=`<line x1="${x(m)}" x2="${x(m)}" y1="10" y2="${base}" stroke="#ff4f00" stroke-width="2.5"/><path d="M${x(m)-7} ${base+3} L${x(m)+7} ${base+3} L${x(m)} ${base-9} Z" fill="#ff4f00"/><text x="${x(m)-6}" y="22" text-anchor="end" font-size="15" font-weight="700" fill="#ff4f00">${m.toFixed(1)}</text>`}
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
 }
 const scaleRO=new ResizeObserver(()=>drawScale());scaleRO.observe($('#scaleFig'));
 
 /* per-model log */
-const ST={queued:['','queued'],running:['run','thinking'],done:['ok','rated'],declined:['','declined'],failed:['bad','failed'],timeout:['bad','timed out'],stopped:['','stopped'],minor:['','flagged under 18']};
-function buildLog(){$('#log').innerHTML=S.order.map(id=>`<details data-id="${esc(id)}"></details>`).join('');S.order.forEach(renderRow)}
-function rowEl(id){return [...$('#log').children].find(d=>d.dataset.id===id)}
+const ST={queued:['','queued'],running:['run','thinking'],done:['ok','rated'],declined:['','declined'],failed:['bad','failed'],timeout:['bad','timed out'],stopped:['','stopped']};
+function buildLog(){$('#log').innerHTML=`<div class="hd"><span>Model</span><span class="st">Status</span><span class="num">Now</span><span class="num">Max</span><span class="cost">Cost</span></div>`+S.order.map(id=>`<details data-id="${esc(id)}"></details>`).join('');S.order.forEach(renderRow)}
+function rowEl(id){return [...$('#log').querySelectorAll('details')].find(d=>d.dataset.id===id)}
 function renderRow(id){
   const el=rowEl(id),r=S.results.get(id),m=S.byId.get(id);if(!el||!r)return;
-  const [cls,lab]=ST[r.status]||['',r.status];const open=el.open;
-  const tips=(r.tips||[]).map(t=>`<li><b>${esc(t.title)}</b>${t.how?' – '+esc(t.how):''}${t.impact?` <span class="muted small">(${esc(t.impact)})</span>`:''}</li>`).join('');
-  el.innerHTML=`<summary><span class="nm">${esc(m?.name||id)}<small>${esc(id)}</small></span><span class="st"><span class="dot ${cls}"></span>${esc(r.note||lab)}${r.ms?` · ${(r.ms/1000).toFixed(0)}s`:''}</span><span class="num">${r.psl!=null&&r.status==='done'?r.psl.toFixed(1):'–'}</span><span class="num" style="color:var(--good)">${r.potential!=null&&r.status==='done'?r.potential.toFixed(1):''}</span><span class="cost">${r.cost!=null?money(r.cost):''}</span></summary>
-  <div class="body">${r.error?`<p class="err">${esc(r.error)}</p>`:''}${r.strengths?.length?`<p><b>Strengths:</b> ${esc(r.strengths.join(', '))}</p>`:''}${r.weaknesses?.length?`<p><b>Weaknesses:</b> ${esc(r.weaknesses.join(', '))}</p>`:''}${tips?`<ul>${tips}</ul>`:''}${r.after?`<p><b>After 6 months:</b> ${esc(r.after)}</p>`:''}${r.raw&&r.status!=='done'?`<pre>${esc(r.raw.slice(0,3000))}</pre>`:''}</div>`;
+  const [cls,lab]=ST[r.status]||['',r.status];const open=el.open,ok=r.status==='done';
+  const tips=(r.tips||[]).map(t=>`<li>${cat(t.category)} <b>${esc(t.title)}</b>${t.how?' – '+esc(t.how):''}${t.gain?' '+gainTxt(t.gain):''}</li>`).join('');
+  el.innerHTML=`<summary><span class="nm">${esc(m?.name||id)}<small>${esc(id)}</small></span><span class="st"><span class="dot ${cls}"></span>${esc(r.note||lab)}${r.ms?` · ${(r.ms/1000).toFixed(0)}s`:''}</span><span class="num">${ok&&r.psl!=null?r.psl.toFixed(1):'–'}</span><span class="num" style="color:var(--good)">${ok&&r.max!=null?r.max.toFixed(1):''}</span><span class="cost">${r.cost!=null?money(r.cost):''}</span></summary>
+  <div class="body">${r.error?`<p class="err">${esc(r.error)}</p>`:''}${r.strengths?.length?`<p><b>Strengths:</b> ${esc(r.strengths.join(', '))}</p>`:''}${r.weaknesses?.length?`<p><b>Weaknesses:</b> ${esc(r.weaknesses.join(', '))}</p>`:''}${tips?`<ul>${tips}</ul>`:''}${r.haircut?`<p><b>Haircut:</b> ${esc(r.haircut.style)}${r.haircut.why?' – '+esc(r.haircut.why):''}</p>`:''}${r.products?.length?`<p><b>Products:</b> ${esc(r.products.map(p=>p.product).join('; '))}</p>`:''}${r.after?`<p><b>At max:</b> ${esc(r.after)}</p>`:''}${r.raw&&!ok?`<pre>${esc(r.raw.slice(0,3000))}</pre>`:''}</div>`;
   el.open=open;
 }
 
 /* ---------- image preview ---------- */
+function fillLevelSel(){$('#imgLevel').innerHTML=S.levels.map((l,i)=>`<option value="${l.k}"${i===S.levels.length-1?' selected':''}>${i===S.levels.length-1?'Max – ':''}${esc(l.label)}${i?' and everything before':''}</option>`).join('')}
 function renderImgList(){
   if(!S.img.length){$('#imgList').innerHTML='<p class="muted small">No image-editing models found.</p>';return}
   if(![...S.imgSel].some(id=>S.img.some(m=>m.id===id))){const pref=['google/gemini-3.1-flash-lite-image','google/gemini-3.1-flash-image','google/gemini-2.5-flash-image'].find(p=>S.img.some(m=>m.id===p))||S.img[0].id;S.imgSel=new Set([pref])}
@@ -701,22 +795,30 @@ function nearestAR(m,ratio){
   const vals=(m?.supported_parameters?.aspect_ratio?.values||[]).filter(v=>/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(v));if(!vals.length)return null;
   let best=null,bd=1e9;for(const v of vals){const [a,b]=v.split(':').map(Number),d=Math.abs(Math.log(a/b)-Math.log(ratio));if(d<bd){bd=d;best=v}}return best;
 }
-function imgPrompt(){
-  const edits=S.plan?.image_edits?.length?S.plan.image_edits:['slightly leaner face and a more defined jawline from lower body fat','upright head and neck posture','well-rested eyes with less puffiness and fewer dark circles','clearer, more even skin from better sleep and hydration','a relaxed, confident expression'];
-  return `Edit this photo. It must stay the SAME person: keep their identity, bone structure, face shape, eye shape and colour, nose, ethnicity, skin tone, age, hairstyle, hair length and facial hair exactly as they are, and keep the same clothes, background, framing, camera angle and lighting.
-Show how they would realistically look after 6 months of free self-improvement habits (no products, no haircut, no surgery). Apply only these changes, subtly and believably:
+const DEF_EDITS={habits:['leaner face and a more defined jawline from lower body fat','upright head and neck posture','well-rested eyes with less puffiness','a relaxed, confident expression'],
+  grooming:['a sharper haircut that suits their face shape','neatly groomed brows and facial hair'],
+  products:['clearer, more even skin with less redness, acne and texture','whiter teeth'],
+  procedures:['subtle, natural-looking refinements that improve facial harmony']};
+function imgPrompt(level){
+  const ks=S.levels.map(l=>l.k),upto=ks.slice(0,Math.max(0,ks.indexOf(level))+1),edits=[];
+  for(const k of upto){const l=S.plan?.image_edits?.[k];edits.push(...(Array.isArray(l)&&l.length?l:DEF_EDITS[k]))}
+  const hair=upto.includes('grooming'),bone=upto.includes('procedures'),cut=S.plan?.haircut?.style;
+  if(hair&&cut&&!edits.some(e=>String(e).toLowerCase().includes(cut.toLowerCase().split(',')[0])))edits.push(`haircut: ${cut}`);
+  const label=LEVELS.find(l=>l.k===level)?.label||'';
+  return `Edit this photo. It must stay clearly the SAME person: keep their identity, ethnicity, skin tone, eye colour and age${bone?'':', and their bone structure and face shape'}${hair?'':', and their exact hairstyle, hair length and facial hair'}. Keep the same background, framing, camera angle and lighting.
+Show how they would realistically look at their max potential using ${upto.length>1?'everything up to ':''}"${label}". Apply these changes believably:
 ${edits.map(e=>'- '+String(e)).join('\n')}
-Photorealistic, natural skin texture, no makeup, no beauty filter, no smoothing, no stylisation. It should look like a real later photo of the same person, not a model.`;
+Photorealistic, natural skin texture, no beauty filter, no stylisation. It should look like a real later photo of the same person.`;
 }
-async function genOne(id,card){
-  const m=S.img.find(x=>x.id===id),wait=card.querySelector('.wait'),cap=card.querySelector('.cost');
-  const body={model:id,prompt:imgPrompt(),input_references:[{type:'image_url',image_url:{url:S.photo.data}}],n:1,response_format:'b64_json'};
+async function genOne(id,card,level){
+  const m=S.img.find(x=>x.id===id),wait=card.querySelector('.wait'),cap=card.querySelector('.cost'),prompt=imgPrompt(level);
+  const body={model:id,prompt,input_references:[{type:'image_url',image_url:{url:S.photo.data}}],n:1,response_format:'b64_json'};
   const ar=nearestAR(m,S.photo.w/S.photo.h);if(ar)body.aspect_ratio=ar;
   try{
     let {r,j}=await call('/images',body,240000),src=null,cost=0;
     if(r.ok&&!j.error){const d=j.data?.[0];src=d?.b64_json?`data:${d.media_type||'image/png'};base64,${d.b64_json}`:d?.url;cost=num(j.usage?.cost)||0}
     else if(S.chatImg.has(id)){
-      const res=await call('/chat/completions',{model:id,modalities:['image','text'],messages:[{role:'user',content:[{type:'text',text:imgPrompt()},{type:'image_url',image_url:{url:S.photo.data}}]}],usage:{include:true}},240000);
+      const res=await call('/chat/completions',{model:id,modalities:['image','text'],messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:S.photo.data}}]}],usage:{include:true}},240000);
       if(!res.r.ok||res.j.error)throw new Error(res.j.error?.message||j.error?.message||('HTTP '+res.r.status));
       src=res.j.choices?.[0]?.message?.images?.[0]?.image_url?.url;cost=num(res.j.usage?.cost)||0;
     }else throw new Error(j.error?.message||('HTTP '+r.status));
@@ -728,17 +830,17 @@ async function genOne(id,card){
   }catch(e){wait.innerHTML='Failed: '+esc(e.message)}
 }
 $('#genBtn').onclick=async()=>{
-  const ids=[...S.imgSel].filter(id=>S.img.some(m=>m.id===id));
+  const ids=[...S.imgSel].filter(id=>S.img.some(m=>m.id===id)),level=$('#imgLevel').value||'habits';
   if(!ids.length){$('#genMsg').textContent='Pick at least one image model.';return}
-  if(ids.length>3&&!confirm(`Generate ${ids.length} previews? That’s roughly ${money(ids.length*.04)}–${money(ids.length*.15)}.`))return;
+  if(ids.length>3&&!confirm(`Generate ${ids.length} previews? That\u2019s roughly ${money(ids.length*.04)}–${money(ids.length*.15)}.`))return;
   $('#genBtn').disabled=true;$('#genMsg').textContent='';
   if(!S.abort||S.abort.signal.aborted)S.abort=new AbortController();
-  const ratio=`${S.photo.w}/${S.photo.h}`;
+  const ratio=`${S.photo.w}/${S.photo.h}`,lvl=LEVELS.find(l=>l.k===level)?.label||'';
   const cards=ids.map(id=>{const m=S.img.find(x=>x.id===id);const c=document.createElement('div');c.className='card';
-    c.innerHTML=`<div class="ba" style="aspect-ratio:${ratio}"><img src="${S.photo.data}" alt="Before"><img class="after hide" alt="After"><div class="line"></div><input type="range" min="0" max="100" value="50" aria-label="Before and after slider"><span class="lbl l">Now</span><span class="lbl r">6 months</span><div class="wait"><span><span class="dot run" style="display:inline-block;margin-right:8px"></span>Generating…</span></div></div><div class="cap"><span>${esc(m?.name||id)}</span><span><span class="cost muted"></span> <a class="dl hide" download="psl-preview.png">Download</a></span></div>`;
+    c.innerHTML=`<div class="ba" style="aspect-ratio:${ratio}"><img src="${S.photo.data}" alt="Before"><img class="after hide" alt="After"><div class="line"></div><input type="range" min="0" max="100" value="50" aria-label="Before and after slider"><span class="lbl l">Now</span><span class="lbl r">${esc(lvl)}</span><div class="wait"><span><span class="dot run" style="display:inline-block;margin-right:8px"></span>Generating…</span></div></div><div class="cap"><span>${esc(m?.name||id)}</span><span><span class="cost muted"></span> <a class="dl hide" download="psl-preview.png">Download</a></span></div>`;
     c.querySelector('input').oninput=e=>c.querySelector('.ba').style.setProperty('--cut',e.target.value+'%');
     $('#gallery').prepend(c);return[id,c]});
-  await Promise.all(cards.map(([id,c])=>genOne(id,c)));
+  await Promise.all(cards.map(([id,c])=>genOne(id,c,level)));
   $('#genBtn').disabled=false;if(S.key)checkKey();
 };
 
